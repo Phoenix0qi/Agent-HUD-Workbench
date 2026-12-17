@@ -1,0 +1,131 @@
+.hud-session-tree {
+  font-size: calc(12px * var(--hud-text-factor, 1));
+  margin: 0 8px 5px 23px;
+  color: inherit;
+  min-width: 0;
+  flex: none;
+}
+.hud-session-tree button,
+.hud-child-parent button {
+  font: inherit;
+  color: inherit;
+  padding: 4px 7px;
+  cursor: pointer;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  text-align: left;
+}
+.hud-session-tree .hud-branches,
+.hud-child-parent button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--list-accent, currentColor);
+  font-weight: 550;
+  min-height: 24px;
+}
+.hud-session-tree .hud-child-list {
+  margin: 2px 0 3px 12px;
+  padding-left: 6px;
+  border-inline-start: 1px solid
+    color-mix(in srgb, currentColor 20%, transparent);
+}
+.hud-session-tree .hud-child-list .hud-child-list .hud-child-list {
+  margin-left: 3px;
+  padding-left: 2px;
+}
+.hud-scene .hud-session-tree button.hud-child-label {
+  padding-inline: 8px;
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  min-height: 28px;
+}
+.hud-session-tree .hud-child-label > span:first-child,
+.hud-session-tree .hud-child-label > small,
+.hud-child-parent button {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hud-child-label small,
+.hud-child-parent small {
+  font-size: 0.93em;
+  opacity: 0.8;
+}
+.hud-child-label[data-state="running"] small,
+.hud-child-label[data-state="waiting"] small {
+  color: var(--list-accent, currentColor);
+  opacity: 1;
+}
+.hud-session-tree button:hover,
+.hud-child-parent button:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.hud-session-tree .hud-child-label small {
+  font-weight: 500;
+}
+.hud-session-tree .hud-child-label[data-state="running"] small::before,
+.hud-session-tree .hud-child-label[data-state="waiting"] small::before {
+  display: inline-block;
+  content: "";
+  margin: 0 5px 1px 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hud-session-tree .hud-child-label[data-state="waiting"] small::before {
+  background: #c4882d;
+}
+.hud-session-tree .hud-child-label[aria-pressed="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--list-accent, currentColor) 13%,
+    transparent
+  );
+  box-shadow: inset 2px 0 var(--list-accent, currentColor);
+}
+.hud-session-tree button:focus-visible,
+.hud-child-parent button:focus-visible {
+  outline: 2px solid currentColor;
+}
+.hud-session-tree button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.hud-child-nav,
+.hud-child-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.hud-child-parent {
+  padding: 8px 10px;
+  flex: none;
+  border-top: 1px solid var(--chat-border);
+}
+.hud-child-parent button {
+  display: block;
+  font-size: 0.92em;
+}
+.hud-child-parent small {
+  flex: none;
+}
+@container (width < 330px) {
+  .hud-session-tree {
+    margin-inline: 4px;
+  }
+  .hud-session-tree .hud-child-list {
+    margin-left: 4px;
+  }
+  .hud-session-tree .hud-child-label {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}

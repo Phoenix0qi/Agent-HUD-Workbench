@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#091e24">
+<meta name="description" content="不用反复切换窗口。在屏幕边缘回复 Codex、查看子会话，在浏览器里并排核对报告。独立的 Windows 社区版。">
+<meta property="og:title" content="Agent HUD 会话工作台 · Windows 浮窗助手"><meta property="og:type" content="website">
+<meta property="og:description" content="不用反复切换窗口。在屏幕边缘回复 Codex、查看子会话，在浏览器里并排核对报告。独立的 Windows 社区版。">
+<meta property="og:url" content="https://phoenix0qi.github.io/Agent-HUD-Workbench/"><meta property="og:image" content="https://phoenix0qi.github.io/Agent-HUD-Workbench/media/cover.jpg">
+<title>Agent HUD 会话工作台 · Windows 浮窗助手</title>
+<link rel="icon" href="media/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<div class="wrap navbar">
+<a href="#main" class="brand" aria-label="Agent HUD 会话工作台首页"><img src="media/mark.svg" width="34" height="34" alt="">Agent HUD<span>会话工作台</span></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false">菜单</button>
+<nav aria-label="主导航" id="nav">
+<a href="#film">宣传片</a><a href="#scenes">操作演示</a><a href="Guide.html">使用手册</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench">GitHub ↗</a>
+</nav>
+<div class="tools"><button class="theme" id="theme" aria-label="切换明暗外观" title="切换明暗外观"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 3.2a8.8 8.8 0 0 1 0 17.6Z" fill="currentColor"/></svg></button><a class="topcta" href="#get">下载</a></div>
+</div>
+</header>
+<main id="main">
+<section class="hero">
+<div class="wrap intro">
+<div class="introtext">
+<div class="version"><i></i>Windows x64<span>·</span>社区版 0.6.14+54</div>
+<h1>回一句话，<br><em>不用切窗口。</em></h1>
+<p>几个 AI 同时干活，谁在等你、哪一步做完了，屏幕边上一眼就能看见。点开浮窗就能读、能回，手头的工作接着做。</p>
+<div class="buttons"><a class="btn main" href="#get"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> 下载 Windows 版</a><a class="btn ghost" href="#film" id="watch"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.8 15 12l-5 3.2Z" fill="currentColor" stroke-linejoin="round"/></svg> 看 50 秒宣传片</a></div>
+<div class="fine">开源免费 <span>·</span> 支持安装版与便携版 <span>·</span> <a href="Guide.html#install">首次使用 ↗</a></div>
+</div>
+<div class="render"><img width="1600" height="1293" src="media/studio.webp" fetchpriority="high" alt="示例中的 Codex 追问浮窗、客流报告和两颗 Alt、Tab 键帽的 3D 组合"></div>
+</div>
+<div class="wrap quick">
+<a href="Guide.html#seen"><b>01</b><span>看过的回复自动收起<small>原窗口已读同步</small></span><i>↗</i></a>
+<a href="Guide.html#tree"><b>02</b><span>逐项查看 AI 的分工<small>父子会话树</small></span><i>↗</i></a>
+<a href="Guide.html#preview"><b>03</b><span>对着报告核对数字<small>文件并排预览</small></span><i>↗</i></a>
+</div>
+</section>
+<section class="block wrap film" id="film">
+<div class="heading"><div><small>产品短片　/　00:50</small><h2>给一场展览做准备。</h2></div><p>排班表写到一半，AI 问周末要不要增开入口。<br>从回答这句追问，到核对客流报告，看看工作台能帮上什么忙。</p></div>
+<div class="theater">
+<video id="tour" controls playsinline preload="none" poster="media/cover.jpg" width="1600" height="900" aria-label="Agent HUD 三维宣传片，使用展览示例数据">
+<source src="media/film.mp4" type="video/mp4">
+<track label="简体中文" kind="captions" src="media/film.zh.vtt" srclang="zh">
+<a href="media/film.mp4">播放或下载宣传片</a>
+</video>
+<div class="chapters" aria-label="选择宣传片章节"><button data-time="0.0" aria-current="true"><span>00:00</span>切窗口</button><button data-time="6.3" ><span>00:06</span>浮窗提问</button><button data-time="12.6" ><span>00:12</span>核对再发</button><button data-time="18.9" ><span>00:18</span>已读同步</button><button data-time="25.2" ><span>00:25</span>逐级展开</button><button data-time="31.5" ><span>00:31</span>并排预览</button><button data-time="37.8" ><span>00:37</span>转交复核</button><button data-time="44.1" ><span>00:44</span>工作台</button></div>
+</div>
+<div class="smallrow"><details><summary>读文字版</summary><p>周末开放日快到了。你正在排班，助手建议改进入口安排。直接在浮窗里选「开放第二入口」，点「核对并发送」。如果无法确认原题，工作台会停下。已经在原窗口看过的回复，收到匹配的已读记录后就会收起。</p><p>展开负责反馈整理的子会话，发现排队时间最受关注。把首周报告放在回复旁，确认周末日均 2,775 人，约为平日的两倍。需要复核时，将草稿交给另一条会话，最后看看这一周的用量。</p></details>
+<a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Film-1080p60.mp4">下载 1080p · 60 帧版 ↓</a></div>
+</section>
+<section id="try" class="playground"><div class="block wrap trygrid">
+<div>
+<small>不用安装　/　先点点看</small><h2>等你确认，<br>才会往下走。</h2>
+<p>选一个答案，再点「核对并发送」。也可以试试先写字、再翻到下一题，两题一起回答。</p>
+<div class="modes"><label class="switch"><input type="checkbox" id="two"> 练习两道追问</label><label class="switch"><input type="checkbox" id="mismatch"> 模拟找不到原题</label></div>
+<p class="note">这是网页练习。所有选择只在本页生效，不连接你的 AI，也不会发送消息。</p>
+</div>
+<div class="stage">
+<div class="float"><div class="floathead"><img width="24" height="24" src="media/mark.svg" alt="">春日来信<span>示例追问</span></div>
+<form id="practice" autocomplete="off">
+<fieldset><legend id="prompt-choice">周末客流翻倍了，先做哪项调整？</legend>
+<label><input name="choice" required type="radio" value="开放第二入口">开放第二入口，分流排队人群</label>
+<label><input name="choice" type="radio" value="更新导览屏">先更新导览屏和入口提示</label>
+<label><input name="choice" type="radio" value="再观察一周">保持现状，再观察一周</label>
+</fieldset>
+<fieldset id="writepage" hidden disabled><legend>指示牌上准备写点什么？</legend>
+<input id="signtext" aria-label="输入回答" type="text" maxlength="56" placeholder="输入回答" disabled></fieldset>
+<div id="paging" hidden><button type="button" id="previous">‹ 上一题</button><span id="progress" aria-live="polite"></span><button type="button" id="next">下一题 ›</button></div>
+<p id="simstatus" role="status">先选一项。选好之后也可以改。</p>
+<div><button type="reset" class="mutedbtn">重置</button><button type="button" id="abort" hidden>取消</button><button type="submit" disabled>核对并发送</button></div>
+</form></div>
+</div></div></section>
+<section class="block wrap" id="scenes">
+<div class="heading"><div><small>六个操作　/　每段 10 秒</small><h2>你想先试哪一件？</h2></div><p>点选一个场景，看实际界面里的鼠标落点和按键。<br>视频使用示例会话，随时可以暂停。</p></div>
+<div class="showcase">
+<div class="sceneList" role="group" aria-label="操作演示"><button data-scene="sessions" aria-pressed="true" aria-controls="scene"><span>01</span>浮窗会话<i>↗</i></button><button data-scene="answer" aria-pressed="false" aria-controls="scene"><span>02</span>后台答题<i>↗</i></button><button data-scene="seen" aria-pressed="false" aria-controls="scene"><span>03</span>已读同步<i>↗</i></button><button data-scene="tree" aria-pressed="false" aria-controls="scene"><span>04</span>父子会话<i>↗</i></button><button data-scene="preview" aria-pressed="false" aria-controls="scene"><span>05</span>文件并排预览<i>↗</i></button><button data-scene="usage" aria-pressed="false" aria-controls="scene"><span>06</span>协作与用量<i>↗</i></button></div>
+<div id="scene">
+<video width="1600" height="900" src="media/sessions.mp4" poster="media/sessions.png" playsinline controls muted preload="none" title="浮窗会话操作演示"></video>
+<div class="sceneinfo" aria-live="polite"><article data-info="sessions"><h3>临时换件事，回来还能接着写</h3><p>左边选会话，右边看回复。在两条会话之间切换，刚写的草稿还在。</p><a href="Guide.html#chat">查看图解 ↗</a> <a href="media/sessions.mp4" download>保存这段视频 ↓</a></article><article data-info="answer" hidden><h3>回一句话，不用翻找原窗口</h3><p>点选只会填好答案。按下「核对并发送」，工作台才会核对原题。没核对上，可以留着答案再试。</p><a href="Guide.html#answer">查看图解 ↗</a> <a href="media/answer.mp4" download>保存这段视频 ↓</a></article><article data-info="seen" hidden><h3>看过的回复，少提醒一次</h3><p>原客户端提供这一轮的已读记录后，自动提醒随之收起。想留到晚上处理，点信封手动标为未读。</p><a href="Guide.html#seen">查看图解 ↗</a> <a href="media/seen.mp4" download>保存这段视频 ↓</a></article><article data-info="tree" hidden><h3>展开分工，看看哪一步卡住了</h3><p>从主会话一路展开到「归类高频建议」。子会话只读，点上一级就能回到原任务。</p><a href="Guide.html#tree">查看图解 ↗</a> <a href="media/tree.mp4" download>保存这段视频 ↓</a></article><article data-info="preview" hidden><h3>数字对不对，放在一起看</h3><p>在本机总控制台点开回复里的文件，对照 HTML 图表、Markdown 清单或图片。按 Esc 关掉预览。</p><a href="Guide.html#preview">查看图解 ↗</a> <a href="media/preview.mp4" download>保存这段视频 ↓</a></article><article data-info="usage" hidden><h3>请另一位助手再核一次</h3><p>用「转交」准备草稿，核对目标会话后再发。再看看这一周的用量和协作记录。</p><a href="Guide.html#relay">查看图解 ↗</a> <a href="media/usage.mp4" download>保存这段视频 ↓</a></article></div>
+</div></div>
+<noscript><p>浏览器未启用脚本。<a href="Guide.html">打开完整图文手册，逐项查看演示</a>。</p></noscript>
+</section>
+<section class="downloads" id="get"><div class="block wrap">
+<div class="heading"><div><small>Windows x64　/　0.6.14+54</small><h2>选一种方式开始。</h2></div><p>先保存还没发出的草稿，退出正在运行的 HUD。<br>已有上游版、只想体验，可以先用便携版。</p></div>
+<div class="downloadgrid">
+<article><div class="format">01 <span>日常使用</span></div><h3>安装版</h3><p>带开始菜单入口，支持配置客户端连接。安装时关闭该目录里的 HUD，备份已有的上游程序。卸载工作台可恢复原程序。</p>
+<a class="btn main" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-0.6.14.54-x64-setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> 安装程序 · 77.9 MiB</a><a class="minor" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-0.6.14.54-x64-setup.zip">安装包 ZIP ↓</a></article>
+<article><div class="format">02 <span>快速体验</span></div><h3>便携版</h3><p>下载 EXE 直接运行，或完整解压 ZIP，打开里面的 Agent HUD.exe。程序会在本机保存运行缓存和偏好，需要 WebView2。</p><a class="btn ghost" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-0.6.14.54-x64-portable.exe"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> 便携 EXE · 76.0 MiB</a><a class="minor" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-0.6.14.54-x64-portable.zip">完整便携 ZIP ↓</a></article>
+<article><div class="format">03 <span>离线阅读</span></div><h3>手册与源码</h3><p>把演示和图解一起带走。解压手册后打开 Guide.html，无需安装工作台。开发者可以下载源码查看构建与测试步骤。</p><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip" class="btn ghost"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> 离线图文手册</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Source-0.6.14.54.zip" class="minor">本版源码 ZIP ↓</a></article>
+</div>
+<aside class="disclosure"><b>下载前请留意</b>工作台程序与安装包没有发布者代码签名。请从本项目的 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B54">GitHub Release</a> 下载，并与 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/SHA256SUMS.txt">SHA-256 清单</a> 核对。<a href="Guide.html#install">安装、校验与卸载 →</a></aside>
+</div></section>
+<section class="wrap block questions">
+<h2>常见问题</h2>
+<div>
+<details><summary>和上游版有什么区别？</summary><p>这是基于 Agent HUD v0.6.14 独立维护的 Windows 社区版。重点是浮窗内读写、后台核对单题和整组追问、跨项目调度和本机浏览器控制台。这个版本借鉴了上游的已读判定、会话树和文件预览。<a href="Guide.html#compare">逐项比较</a></p></details>
+<details><summary>原窗口被别的窗口挡住，还能答吗？</summary><p>如果 Codex 仍停在原会话，且 Windows 能读到唯一的原题表单，可以后台处理。新版主动预检最多等待 2.2 秒。已经请求提交后还要等回执。若提示「送达未确认」，先到原窗口核对，避免重复提交。<a href="Guide.html#answer">查看状态说明</a></p></details>
+<details><summary>下载就能直接使用 AI 吗？</summary><p>工作台需要本机已有的受支持客户端及可用会话。能否发消息、答题和转交还取决于客户端及连接设置。使用模型产生的费用仍按相应服务计费。</p></details>
+<details><summary>网页能看到我电脑里的文件吗？</summary><p>这个展示站只包含示例。真正的本机总控制台需要从应用打开。项目文件预览限本机，局域网端无法通过预览接口读取电脑项目文件。你也可以用浏览器手动选文件，文件内容留在浏览器。<a href="Guide.html#privacy">查看访问边界</a></p></details>
+</div>
+</section></main>
+<footer>
+<div class="wrap"><div class="footbrand"><a href="index.html" class="brand"><img src="media/mark.svg" width="29" height="29" alt="">Agent HUD<span>会话工作台</span></a>
+<div><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/SECURITY.md">隐私与安全</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">版本记录</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip">离线手册 ↓</a></div>
+</div>
+<p>基于 <a href="https://github.com/jazzenchen/agent-hud-open">Agent HUD</a> v0.6.14 的独立社区版本。由 <a href="https://github.com/Phoenix0qi">Phoenix0qi</a> 发布，遵循 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/LICENSE">Apache-2.0</a>。与上游及所支持的客户端厂商无隶属关系。</p>
+</div></footer>
+<dialog id="lightbox" aria-label="放大查看"><form method="dialog"><button class="close" aria-label="关闭放大图">×</button></form><div><img alt="" id="large"></div></dialog>
+</body>
+</html>

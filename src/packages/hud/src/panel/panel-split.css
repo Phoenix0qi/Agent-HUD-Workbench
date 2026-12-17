@@ -1,0 +1,166 @@
+.hud-panel-split {
+  --grip: #8b99af;
+  --drag-color: #79b6ff;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 10px;
+  min-height: 0;
+  min-width: 0;
+  user-select: none;
+  touch-action: none;
+  cursor: ns-resize;
+  z-index: 2;
+  pointer-events: auto;
+  outline: none;
+  flex: none;
+}
+.hud-scene[data-appearance="light"] .hud-panel-split {
+  --drag-color: #105ec7;
+  --grip: #61748d;
+}
+.hud-panel-split[aria-orientation="vertical"] {
+  cursor: ew-resize;
+  width: 10px;
+  height: 100%;
+}
+.hud-panel-split span {
+  background: var(--grip);
+  border-radius: 4px;
+  opacity: 0.46;
+  width: 34px;
+  height: 3px;
+  pointer-events: none;
+}
+.hud-panel-split[aria-orientation="vertical"] span {
+  height: 40px;
+  width: 3px;
+}
+.hud-panel-split::before {
+  content: "";
+  position: absolute;
+  inset: 4px 3%;
+  border-radius: 4px;
+}
+.hud-panel-split[aria-orientation="vertical"]::before {
+  inset: 3% 4px;
+}
+.hud-panel-split:is(:hover, :focus-visible, [data-active]) span {
+  background: var(--drag-color);
+  opacity: 1;
+}
+.hud-panel-split:is(:hover, :focus-visible, [data-active])::before {
+  background: var(--drag-color);
+  opacity: 0.45;
+}
+.hud-panel-split:is([data-split="height"], [data-split="width"]) {
+  position: absolute;
+  z-index: 4;
+}
+.hud-panel-split[data-split="width"] {
+  height: auto;
+  top: 20px;
+  bottom: 20px;
+}
+.hud-panel-split[data-split="height"] {
+  left: 12%;
+  right: 12%;
+}
+.hud-panel-split[data-split="composer"] {
+  margin: 0 4px -3px;
+}
+.hud-panel-split[data-split="sessions"] {
+  margin: calc(-1 * min(8px, var(--hud-section-gap))) 0;
+}
+.hud-panel-split:is([data-split="quota"], [data-split="chart"]) {
+  margin: -5px 0;
+}
+.hud-panel-split[data-split="chart"]:last-child {
+  margin-bottom: 0;
+}
+.hud-source-hover-panel .hud-managed-after {
+  grid-auto-rows: max-content;
+}
+.hud-managed-session-slot[data-sized] > [data-hud-section="sessions"] {
+  height: 100%;
+  max-height: none;
+}
+.hud-managed-session-slot[data-sized]
+  > [data-hud-section="sessions"]
+  > .hud-source-sessions {
+  flex: 1 1 auto;
+}
+.hud-managed-after > [data-hud-section="blocks"] {
+  height: var(--quota-size, auto);
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.hud-managed-after .hud-source-token-histogram {
+  height: var(--chart-size, auto);
+}
+.hud-scene:has(.hud-panel-split[data-active]) {
+  user-select: none;
+}
+.hud-managed-after:has([data-split]) {
+  overflow-anchor: none;
+}
+.hud-managed-after .hud-source-token-chart {
+  min-width: 0;
+}
+.hud-panel-split output {
+  position: absolute;
+  right: 8%;
+  bottom: 10px;
+  padding: 3px 6px;
+  color: white;
+  background: #23578d;
+  border-radius: 5px;
+  box-shadow: 0 2px 6px #0002;
+  font:
+    600 11px/1.4 "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.hud-panel-split[aria-orientation="vertical"] output {
+  bottom: auto;
+  top: 18%;
+  right: 11px;
+}
+.hud-panel-split[aria-orientation="vertical"][style*="left"] output {
+  left: 11px;
+  right: auto;
+}
+.hud-panel-split[data-split="height"][style*="top"] output {
+  top: 12px;
+  bottom: auto;
+}
+.hud-panel-split[data-active] {
+  z-index: 5;
+}
+
+/* A stacked view has a real list height. Fill the space above the divider
+   unless the user explicitly chose a size for the session list. */
+.hud-inline-chat-layout[data-stacked="true"]
+  .hud-source-hover-panel:has(.hud-managed-session-slot:not([data-sized])) {
+  height: var(--hud-available, auto);
+}
+.hud-inline-chat-layout[data-stacked="true"]
+  .hud-managed-session-slot:not([data-sized]) {
+  flex: 1 1 auto;
+  min-height: 90px;
+}
+.hud-inline-chat-layout[data-stacked="true"]
+  .hud-managed-session-slot:not([data-sized])
+  > [data-hud-section="sessions"] {
+  height: 100%;
+  max-height: 100%;
+}
+.hud-inline-chat-layout[data-stacked="true"]
+  .hud-managed-session-slot:not([data-sized])
+  ~ .hud-managed-after {
+  flex: 0 0 auto;
+  max-height: 55%;
+}

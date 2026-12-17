@@ -1,0 +1,87 @@
+.hud-scene[data-palette] :is(.hud-text-menu, .hud-text-note) {
+  background: rgb(var(--ah-card));
+  color: var(--ah-ink);
+  border-color: var(--ah-line);
+  box-shadow:
+    0 8px 32px #0a102633,
+    inset 0 1px var(--ah-sheen);
+  border-radius: 14px;
+}
+.hud-scene .hud-text-tools .hud-text-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 4px;
+}
+.hud-scene[data-palette] .hud-text-menu {
+  max-height: min(390px, calc(var(--hud-available, 500px) - 42px));
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  width: min(285px, 100%);
+}
+.hud-quick-look {
+  margin-top: 8px;
+}
+.hud-quick-look .hud-text-tip {
+  padding-bottom: 4px;
+  margin-bottom: 7px;
+}
+.hud-quick-look .hud-text-tip button {
+  padding-inline: 6px;
+}
+.hud-quick-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.hud-quick-look .hud-quick-swatches button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: start;
+  padding: 4px 6px;
+  gap: 6px;
+}
+.hud-quick-look button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ah-accent) 14%, transparent);
+  color: var(--ah-accent);
+}
+.hud-quick-swatches button span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 19px;
+  height: 19px;
+  box-shadow: inset 0 0 0 1px #828ba54d;
+  border-radius: 50%;
+}
+.hud-quick-slider,
+.hud-quick-slider label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hud-quick-slider {
+  margin-top: 7px;
+  padding-inline-start: 5px;
+}
+.hud-quick-slider label,
+.hud-quick-slider input {
+  flex: 1;
+  min-width: 0;
+}
+.hud-quick-slider input {
+  width: 100%;
+  accent-color: var(--ah-accent);
+  cursor: pointer;
+}
+.hud-text-tools .hud-quick-slider button {
+  width: 45px;
+  background: var(--ah-bar);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud-scene[data-motion="on"] .hud-text-menu {
+    animation: hud-reveal 155ms var(--ah-ease);
+  }
+}

@@ -1,0 +1,67 @@
+.hud-completion {
+  container-type: inline-size;
+}
+.hud-reply-title {
+  appearance: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hud-reply-title:hover {
+  color: var(--ah-accent, currentColor);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hud-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hud-reply-actions button {
+  min-height: 29px;
+  white-space: nowrap;
+  transition:
+    transform 140ms ease-out,
+    filter 140ms ease-out;
+}
+
+.hud-reply-actions button:not(:disabled):hover {
+  filter: brightness(1.09);
+}
+.hud-completion button:focus-visible {
+  outline: 2px solid var(--ah-accent, currentColor);
+  outline-offset: 2px;
+}
+@container (max-width: 370px) {
+  .hud-reply-actions > button:first-child span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud-reply-actions button:enabled:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Leave the session list reachable when another task completes during a jump. */
+.hud-completion[data-next-reply] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.hud-completion[data-next-reply] [data-conversation-title] {
+  -webkit-line-clamp: 1 !important;
+}
+@container (width < 380px) {
+  .hud-completion[data-next-reply] > header > span,
+  .hud-completion[data-next-reply] > header > svg {
+    display: none !important;
+  }
+}

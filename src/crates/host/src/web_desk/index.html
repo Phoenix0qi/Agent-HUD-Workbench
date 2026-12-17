@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Agent HUD · 总控制台</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/desk.css" />
+    <link rel="stylesheet" href="/preview.css" />
+    <script type="module" src="/desk.js"></script>
+  </head>
+  <body>
+    <main id="login">
+      <section class="access">
+        <img src="/mark.svg" alt="" width="44" />
+        <h1>Agent HUD</h1>
+        <p id="hello">正在建立连接…</p>
+        <form id="pair" hidden>
+          <label
+            >工作台上的一次性配对码<input
+              id="code"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="20"
+              required
+              placeholder="输入 12 位配对码" /></label
+          ><button class="primary">连接控制台</button>
+        </form>
+        <small id="authError" role="alert"></small>
+      </section>
+    </main>
+    <div id="app" hidden>
+      <header>
+        <div class="brand">
+          <img src="/mark.svg" width="29" height="29" alt="" /><strong
+            >Agent HUD</strong
+          ><span>总控制台</span>
+        </div>
+        <nav aria-label="视图">
+          <button data-tab="chat" aria-pressed="true">
+            <i data-i="chat"></i>会话</button
+          ><button data-tab="log">
+            <i data-i="route"></i>协作<span
+              id="handoffCount"
+              hidden
+            ></span></button
+          ><button data-tab="stats"><i data-i="chart"></i>用量</button>
+        </nav>
+        <div class="tools">
+          <span id="status"></span
+          ><button id="refresh" aria-label="刷新" title="刷新">
+            <i data-i="refresh"></i></button
+          ><button id="theme" title="切换明暗" aria-label="切换明暗">
+            <i data-i="sun"></i></button
+          ><button id="leave" title="退出本页并注销连接" aria-label="退出">
+            <i data-i="exit"></i>
+          </button>
+        </div>
+      </header>
+      <div id="error" role="alert" hidden></div>
+      <section id="chat" class="screen">
+        <aside id="sidebar">
+          <div class="bar">
+            <h2>会话 <em id="count"></em></h2>
+            <button id="new" class="tint"><i data-i="plus"></i>新建</button>
+          </div>
+          <label class="search"
+            ><i data-i="find"></i
+            ><input
+              id="query"
+              type="search"
+              placeholder="搜索全部历史会话"
+              aria-label="搜索全部历史会话"
+              maxlength="240"
+            /><kbd>/</kbd></label
+          >
+          <div class="filters">
+            <select id="agent" aria-label="智能体"></select
+            ><select id="project" aria-label="项目"></select
+            ><select id="scope" aria-label="时间范围">
+              <option value="month">30 天</option>
+              <option value="all">全部历史</option>
+            </select>
+          </div>
+          <div class="chips" id="states">
+            <button data-state="">全部</button
+            ><button data-state="waiting">待处理</button
+            ><button data-state="running">运行中</button>
+          </div>
+          <div id="list" class="scroll"></div>
+          <div class="foot">
+            <span id="scopeText"></span><button id="clear">重置筛选</button>
+          </div>
+        </aside>
+        <section id="main">
+          <div id="chatTop">
+            <button class="smallScreen" id="back" aria-label="返回列表">
+              <i data-i="back"></i>
+            </button>
+            <div id="title"></div>
+            <button id="previewToggle" class="outline" title="文件预览 · 也可以拖入文件" aria-label="文件预览" aria-controls="preview" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M10 3v14"/></svg>
+              <span>预览</span>
+            </button>
+            <button id="relay" class="outline">
+              <i data-i="route"></i>转交</button
+            ><button id="toggleRail" aria-label="切换概览" title="切换概览">
+              <i data-i="rail"></i>
+            </button>
+          </div>
+          <div
+            id="history"
+            class="scroll"
+            tabindex="0"
+            aria-label="会话记录"
+          ></div>
+          <button id="jump" hidden><i data-i="down"></i>回到最新</button>
+          <section id="compose">
+            <div class="editor">
+              <textarea
+                id="draft"
+                maxlength="32000"
+                rows="2"
+                placeholder="输入消息…"
+                aria-label="消息"
+              ></textarea>
+              <div>
+                <span id="dest"></span
+                ><button id="send" class="primary">
+                  <i data-i="up"></i>发送
+                </button>
+              </div>
+            </div>
+            <div class="hint">
+              <span role="status" id="result"></span
+              ><span id="shortcut">Ctrl + Enter 发送</span>
+            </div>
+          </section>
+        </section>
+        <aside id="preview" aria-label="文件预览" hidden>
+          <div class="bar paperBar">
+            <div class="paperIdentity"><small id="paperKind">文件预览</small><h2 id="paperName" class="cut">选择一个文件</h2></div>
+            <button id="chooseFile" class="outline">选择文件</button>
+            <input type="file" id="fileInput" hidden accept=".html,.htm,.md,.markdown,.txt,.png,.jpg,.jpeg,.webp,.gif" />
+            <button id="closePaper" title="关闭预览 (Esc)" aria-label="关闭预览"><i data-i="x"></i></button>
+          </div>
+          <div id="paperTools" class="bar" hidden></div>
+          <div id="paperBody" class="scroll" tabindex="0"></div>
+          <div id="paperInfo" role="status"></div>
+        </aside>
+        <aside id="rail" class="scroll">
+          <div class="bar">
+            <h2>工作概览</h2>
+            <button data-tab="stats" title="查看用量" aria-label="查看用量">
+              <i data-i="arrow"></i>
+            </button>
+          </div>
+          <div id="mini"></div>
+          <div id="detail"></div>
+          <div class="bar">
+            <h3>最近协作</h3>
+            <button data-tab="log">全部</button>
+          </div>
+          <div id="traces"></div>
+        </aside>
+      </section>
+      <section id="log" hidden class="screen scroll">
+        <div class="page">
+          <div class="pageheading">
+            <div>
+              <h1>协作记录</h1>
+              <p id="routeStatus"></p>
+            </div>
+            <div class="bar">
+              <button class="outline" id="planRelay" hidden>
+                <i data-i="plus"></i>新建接力
+              </button>
+              <button class="primary" id="startRelay">
+                <i data-i="route"></i>转交任务
+              </button>
+            </div>
+          </div>
+          <section id="handoffs" hidden>
+            <div class="bar">
+              <h2>待接力</h2>
+              <small id="handoffStatus" role="status"></small>
+            </div>
+            <p>
+              切回本页会补查新回复。重新加载或关闭页面后清空，确认前不会发送。
+            </p>
+            <div id="jobs"></div>
+            <h2>投递记录</h2>
+          </section>
+          <div id="transfers"></div>
+        </div>
+      </section>
+      <section id="stats" hidden class="screen scroll">
+        <div class="page">
+          <div class="pageheading">
+            <div>
+              <h1>用量分析</h1>
+              <p>包括缓存读取 · 按本地时间汇总</p>
+            </div>
+            <div id="days" class="chips">
+              <button data-days="1">24 小时</button
+              ><button data-days="7">7 天</button
+              ><button data-days="30">30 天</button>
+            </div>
+          </div>
+          <div id="report"></div>
+        </div>
+      </section>
+    </div>
+    <dialog id="dialog">
+      <form id="action">
+        <div class="bar">
+          <h2 id="dialogTitle"></h2>
+          <button type="button" id="cancel" aria-label="关闭">
+            <i data-i="x"></i>
+          </button>
+        </div>
+        <div id="fields"></div>
+        <label
+          ><span id="wordsLabel">消息</span
+          ><textarea
+            id="words"
+            rows="6"
+            maxlength="32000"
+            required
+            placeholder="写下任务或补充说明"
+          ></textarea>
+        </label>
+        <label id="askWrap"
+          ><input type="checkbox" id="ask" checked />请对方通过 MCP
+          回信给来源会话</label
+        >
+        <p id="note"></p>
+        <div class="bar">
+          <small id="dialogResult" role="alert"></small
+          ><button id="confirm" class="primary">发送</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

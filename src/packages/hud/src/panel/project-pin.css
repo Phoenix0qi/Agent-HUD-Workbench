@@ -1,0 +1,59 @@
+.hud-project-controls .hud-project-pin {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  min-width: 27px;
+  height: 25px;
+  font-size: calc(11px * var(--hud-text-factor, 1));
+  line-height: 1;
+  color: var(--list-meta);
+}
+.hud-project-limit + .hud-project-pin::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -5px;
+  height: 13px;
+  width: 1px;
+  background: var(--list-rule);
+}
+.hud-session-project[data-pinned] > .hud-project-controls {
+  background: color-mix(in srgb, var(--list-bar) 93%, var(--list-accent));
+  box-shadow: inset 2px 0 var(--list-accent);
+}
+.hud-session-project[data-pinned] .hud-project-name,
+.hud-project-controls .hud-project-pin[aria-pressed="true"] {
+  color: var(--list-accent);
+}
+.hud-project-controls .hud-project-pin:is(:hover, :focus-visible) {
+  color: var(--list-accent);
+  background: var(--list-current);
+}
+.hud-project-controls .hud-project-pin span {
+  max-width: 72px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-project-controls .hud-session-project-heading:disabled {
+  cursor: default;
+  padding-inline-start: 24px;
+}
+@container (width < 420px) {
+  .hud-project-pin span {
+    display: none;
+  }
+  .hud-project-controls .hud-project-pin {
+    padding: 0;
+    min-width: 24px;
+  }
+}
+@container (width < 280px) {
+  .hud-session-project-heading .hud-project-count {
+    display: none;
+  }
+}

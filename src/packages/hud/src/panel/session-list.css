@@ -1,0 +1,435 @@
+.hud-managed-sections {
+  --hud-list-budget: var(--hud-stacked-list-height, var(--hud-work-height));
+  /* On short displays, leave room for a project header and its first
+     three rows. A short actual list still takes only its natural height. */
+  --hud-list-floor: min(218px, calc(var(--hud-list-budget) * 0.52));
+  --hud-extra-rows: clamp(
+    0px,
+    calc((var(--hud-list-budget) - 560px) * 0.14),
+    70px
+  );
+  --hud-list-cap: calc(
+    var(--hud-list-budget) * var(--hud-session-share) + var(--hud-extra-rows)
+  );
+  display: flex;
+  flex-direction: column;
+  gap: min(8px, var(--hud-section-gap));
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* A session-only panel has no charts competing for its height. Let the
+   measuring copy grow with the list, then use every measured pixel. */
+.hud-managed-sections[data-only-list] {
+  --hud-list-cap: calc(
+    var(--hud-list-budget) * min(0.9, var(--hud-session-share) + 0.26)
+  );
+}
+.hud-expanded-surface
+  .hud-managed-sections[data-only-list]
+  .hud-managed-session-slot:not([data-sized]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.hud-expanded-surface
+  .hud-managed-sections[data-only-list]
+  .hud-managed-session-slot:not([data-sized])
+  > [data-hud-section="sessions"] {
+  height: 100%;
+  max-height: 100%;
+}
+.hud-expanded-surface
+  .hud-managed-sections[data-only-list]
+  .hud-managed-session-slot:not([data-sized])
+  > [data-hud-section="sessions"]
+  > .hud-source-sessions {
+  flex: 1 1 auto;
+}
+.hud-managed-before,
+.hud-managed-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  gap: 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+.hud-managed-session-slot {
+  flex: none;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+.hud-managed-session-slot > [data-hud-section="sessions"] {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: min(
+    max(82px, var(--hud-available, 10000px) - 106px),
+    calc(
+      max(64px, var(--hud-list-floor), var(--hud-list-cap)) +
+        var(--hud-spare, 0px)
+    )
+  );
+  min-height: 0;
+}
+.hud-source-sessions[data-managed="true"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+.hud-source-sessions .hud-session-rows {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 1 1 auto;
+}
+
+/* Both cards share the scene's material and the screen's opacity. */
+.hud-expanded-surface[data-reading] .hud-source-footer {
+  background: var(--hud-reading-card);
+  border-radius: 8px;
+}
+.hud-source-hover-panel[data-session-managed] {
+  --workbench-rule: var(--hud-reading-rule, rgba(178, 198, 232, 0.13));
+  --workbench-card: var(--hud-reading-card, rgba(108, 131, 169, 0.075));
+}
+.hud-source-hover-panel[data-work-light="true"] {
+  --workbench-rule: var(--hud-reading-rule, rgba(38, 59, 104, 0.14));
+  --workbench-card: var(--hud-reading-card, rgba(59, 106, 174, 0.038));
+}
+.hud-expanded-surface[data-reading] .hud-source-hover-panel[data-bare] {
+  background: var(--hud-reading-card);
+  border-radius: 12px;
+}
+.hud-managed-session-slot
+  > [data-hud-section="sessions"]
+  > .hud-source-sessions {
+  flex: 0 1 auto;
+}
+.hud-session-rows,
+.hud-managed-sections,
+.hud-managed-after,
+.hud-managed-before {
+  scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent;
+}
+.hud-session-rows {
+  color: var(--list-ink);
+  padding-inline-end: 4px;
+  scroll-padding-block-start: 30px;
+}
+.hud-session-project + .hud-session-project {
+  margin-top: 4px;
+}
+.hud-project-controls,
+.hud-project-limit,
+.hud-project-paging,
+.hud-session-project-heading {
+  display: flex;
+  align-items: center;
+}
+.hud-project-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-radius: 6px;
+  padding: 0 5px 0 2px;
+  background: var(--list-bar);
+  color: var(--list-meta);
+}
+.hud-project-controls .hud-session-project-heading {
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+  padding: 3px 5px;
+  text-align: start;
+  min-height: 28px;
+}
+.hud-session-project-heading svg,
+.hud-project-count {
+  flex: none;
+}
+.hud-folder-icon {
+  color: var(--list-accent);
+}
+.hud-project-name {
+  min-width: 0;
+  font-size: calc(12.5px * var(--hud-text-factor, 1));
+  color: var(--list-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-project-count,
+.hud-project-limit {
+  color: var(--list-muted);
+  font-size: calc(11px * var(--hud-text-factor, 1));
+}
+.hud-project-limit {
+  gap: 2px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.hud-project-limit .hud-session-list-action,
+.hud-session-row .hud-session-details {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.hud-project-limit-value {
+  min-width: 1.5ch;
+  text-align: center;
+  color: var(--list-ink);
+}
+.hud-project-limit button:disabled {
+  opacity: 0.4;
+}
+.hud-project-paging {
+  flex: none;
+  margin-inline-end: 4px;
+  color: var(--list-accent);
+}
+.hud-project-paging .hud-session-list-action {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--list-soft);
+}
+.hud-session-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 7px;
+  margin: 0;
+  padding-inline: 4px 3px;
+}
+.hud-session-row:has(.hud-session-item[aria-pressed="true"]) {
+  background: var(--list-current);
+  box-shadow: inset 2px 0 var(--list-accent);
+}
+.hud-session-row[data-located] {
+  outline: 1px solid color-mix(in srgb, var(--list-accent) 65%, transparent);
+  outline-offset: -1px;
+}
+.hud-locate-status {
+  padding: 10px;
+  color: var(--list-ink);
+}
+.hud-located-outside {
+  margin-bottom: 8px;
+}
+.hud-locate-session {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 2px;
+  vertical-align: middle;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.hud-locate-session svg {
+  flex: none;
+  color: var(--ah-accent, currentColor);
+}
+.hud-locate-session span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hud-locate-session:hover,
+.hud-locate-session:focus-visible {
+  color: var(--ah-accent, currentColor);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+}
+.hud-inline-chat-layout .hud-managed-before:has(.hud-inline-reminder) {
+  min-height: min(64px, 21%);
+  max-height: 48%;
+  flex-shrink: 0;
+}
+.hud-inline-chat-layout
+  .hud-managed-sections:has(.hud-inline-reminder)
+  .hud-managed-session-slot {
+  flex: 1 1 auto;
+  min-height: min(155px, 70%);
+}
+.hud-inline-chat-layout
+  .hud-managed-sections:has(.hud-inline-reminder)
+  [data-hud-section="sessions"] {
+  max-height: 100%;
+}
+.hud-inline-chat-layout .hud-inline-reminder {
+  max-height: min(34vh, 240px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.hud-session-row .hud-session-item {
+  color: var(--list-ink);
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto minmax(50px, auto);
+  align-items: center;
+  text-align: start;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 6px 2px 10px;
+  font-size: calc(13px * var(--hud-text-factor, 1));
+  line-height: 1.34;
+}
+.hud-session-row .hud-session-details {
+  color: var(--list-muted);
+  flex: none;
+}
+.hud-session-copy,
+.hud-session-line {
+  min-width: 0;
+}
+.hud-session-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud-session-title,
+.hud-session-hint {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-session-hint {
+  font-size: calc(11.5px * var(--hud-text-factor, 1));
+  color: var(--list-meta);
+  margin-top: 1px;
+}
+.hud-draft {
+  display: inline-flex;
+  color: var(--list-waiting);
+}
+.hud-session-time,
+.hud-session-state {
+  font-size: calc(11.5px * var(--hud-text-factor, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--list-meta);
+}
+.hud-session-time {
+  text-align: end;
+  grid-column: 4;
+}
+.hud-session-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hud-session-state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hud-session-item[data-state="idle"] .hud-session-state {
+  color: var(--list-muted);
+}
+.hud-session-item[data-state="waiting"] .hud-session-state {
+  color: var(--list-waiting);
+  font-weight: 600;
+}
+.hud-session-item[data-state="running"] .hud-session-state {
+  color: var(--list-running);
+}
+.hud-session-item[data-state="unverified"] .hud-session-state::before {
+  background: none;
+  border: 1px solid currentColor;
+}
+.hud-inline-chat-layout[data-stacked="true"] .hud-managed-sections {
+  --hud-list-floor: 134px;
+}
+.hud-source-hover-panel[data-density="compact"] .hud-session-item {
+  min-height: 28px;
+  padding-block: 1px;
+}
+.hud-source-hover-panel[data-density="comfortable"] .hud-session-item {
+  min-height: 36px;
+}
+@container (width < 330px) {
+  .hud-limit-label,
+  .hud-folder-icon {
+    display: none;
+  }
+  .hud-session-row .hud-session-item {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 1px 5px;
+    padding-inline: 3px;
+  }
+  .hud-session-item .hud-session-copy,
+  .hud-session-item > :first-child {
+    grid-row: 1 / span 2;
+  }
+  .hud-session-time,
+  .hud-session-state {
+    grid-column: 3;
+    justify-self: end;
+    font-size: calc(10.5px * var(--hud-text-factor, 1));
+  }
+  .hud-session-item[data-state="idle"] .hud-session-time {
+    grid-row: 1 / span 2;
+  }
+  .hud-project-count {
+    font-size: calc(10px * var(--hud-text-factor, 1));
+  }
+  .hud-project-limit .hud-session-list-action {
+    width: 18px;
+  }
+  .hud-project-paging .hud-session-list-action {
+    width: 19px;
+  }
+  .hud-project-controls .hud-session-project-heading {
+    gap: 3px;
+    padding-inline: 1px;
+  }
+}
+[data-hud-measurement],
+.hud-inline-chat-layout[data-stacked="true"] {
+  --hud-spare: 0px;
+}
+.hud-overview-layout .hud-source-hover-panel,
+.hud-inline-chat-layout:not([data-stacked="true"]) .hud-source-hover-panel {
+  height: var(--hud-available, auto);
+}
+
+/* Chromium can still paint a single intermediate grid at 0.01ms. In a
+   reduced-motion workbench, commit the shell and both columns together. */
+@media (prefers-reduced-motion: reduce) {
+  .hud-scene .hud-expanded-surface[data-reading],
+  .hud-scene .hud-expanded-surface[data-reading] *,
+  .hud-scene .hud-expanded-surface[data-reading] *::before,
+  .hud-scene .hud-expanded-surface[data-reading] *::after {
+    transition-duration: 0s !important;
+  }
+}

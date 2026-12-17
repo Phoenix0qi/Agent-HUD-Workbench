@@ -1,0 +1,106 @@
+.session-unread-dot {
+  color: #79b2ff;
+  font-weight: 650;
+  white-space: nowrap;
+  flex: none;
+}
+[data-theme="light"] .session-unread-dot {
+  color: #1353a1;
+}
+.session-unread-dot::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 5px;
+  vertical-align: 0.12em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.record-status,
+.workspace-row .workspace-status,
+.workspace-watch-open .workspace-watch-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px 7px;
+  min-width: 0;
+}
+.workspace-status time,
+.workspace-watch-state time {
+  margin-inline-start: auto;
+}
+.session-read-action {
+  position: fixed;
+  z-index: 200;
+  padding: 4px;
+  width: 176px;
+  border-radius: 9px;
+  border: 1px solid #7776;
+  background: #252629;
+  color: #f0f1f5;
+  box-shadow: 0 5px 20px #0003;
+}
+.session-read-action[data-theme="light"] {
+  background: white;
+  color: #212329;
+}
+.session-read-action button {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  align-items: center;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 0;
+}
+.session-read-action button:hover,
+.session-read-action button:focus-visible {
+  background: #589aff30;
+}
+.record-states {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 2px;
+  background: #8882;
+  border-radius: 7px;
+}
+.record-states button {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 3px;
+  font-size: 11.5px;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 5px;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.record-states button:hover {
+  background: #8882;
+}
+.record-states button[aria-pressed="true"] {
+  background: #8884;
+}
+.record-states strong {
+  margin-inline-start: 5px;
+  font-variant-numeric: tabular-nums;
+}
+:is(.record-states, .workspace-states)
+  [data-state="unread"]
+  [data-nonzero="true"] {
+  color: #79b2ff;
+}
+[data-theme="light"]
+  :is(.record-states, .workspace-states)
+  [data-state="unread"]
+  [data-nonzero="true"] {
+  color: #1353a1;
+}

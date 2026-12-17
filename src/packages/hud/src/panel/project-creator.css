@@ -1,0 +1,70 @@
+.hud-project-new-link,
+.hud-project-creator-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-block: 2px 6px;
+}
+.hud-project-creator strong,
+.inline-chat-new-fields
+  :is(.hud-project-new-link, .hud-project-creator)
+  button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.inline-chat-new-fields
+  :is(.hud-project-new-link, .hud-project-creator)
+  button {
+  padding: 5px 9px;
+  font: inherit;
+  color: var(--chat-ink);
+  background: var(--chat-fill);
+  border: 1px solid var(--chat-border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.inline-chat-new-fields
+  :is(.hud-project-new-link, .hud-project-creator)
+  button:enabled:hover {
+  border-color: #639fec;
+}
+.inline-chat-new-fields .hud-project-creator button[type="submit"] {
+  background: #306fc2;
+  color: white;
+}
+.inline-chat-new-fields .hud-project-creator button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hud-project-creator input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  color: var(--chat-ink);
+  background: var(--chat-fill);
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--chat-border);
+  user-select: text;
+}
+.hud-project-creator [role="alert"] {
+  color: #e88a65;
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+.hud-project-creator strong {
+  margin-block: 5px 13px;
+}
+.hud-project-creator label {
+  display: grid;
+  gap: 5px;
+}
+
+/* Give the creation form all of the right pane, including on short screens. */
+.inline-chat-new-fields:has(.hud-project-creator)
+  ~ :is(.hud-compose-divider, .inline-chat-compose) {
+  display: none;
+}

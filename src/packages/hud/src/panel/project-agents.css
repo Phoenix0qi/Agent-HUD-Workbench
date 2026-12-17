@@ -1,0 +1,71 @@
+.hud-project-agents {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: min(40%, 116px);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0 6px 0 2px;
+  gap: 1px;
+}
+.hud-project-agents button {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+.hud-project-agents button[aria-pressed="true"],
+.hud-project-agents button:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--list-accent);
+  background: var(--list-current);
+}
+.hud-project-focus {
+  min-width: 0;
+  flex: none;
+}
+.hud-source-sessions .hud-project-focus button {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  background: var(--list-current);
+  color: var(--list-accent);
+  gap: 7px;
+  padding: 3px 7px;
+  font-size: calc(12px * var(--hud-text-factor, 1));
+}
+.hud-project-focus button span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-project-focus button svg {
+  flex: none;
+}
+@container (width < 508px) {
+  .hud-project-pin span,
+  .hud-limit-label {
+    display: none;
+  }
+  .hud-project-controls .hud-project-pin {
+    min-width: 24px;
+    padding: 0;
+  }
+  .hud-project-agents {
+    max-width: 24%;
+  }
+  .hud-project-agents button {
+    width: 20px;
+  }
+}
+@container (width < 382px) {
+  .hud-project-count {
+    display: none;
+  }
+  .hud-project-agents {
+    max-width: 20%;
+    margin-inline: 0 3px;
+  }
+}

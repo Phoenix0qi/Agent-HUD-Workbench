@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#091e24">
+<meta name="description" content="从安装到浮窗问答、已读提醒、父子会话、文件预览和回退的图解。">
+<meta property="og:title" content="使用手册 · Agent HUD 会话工作台"><meta property="og:type" content="website">
+<meta property="og:description" content="从安装到浮窗问答、已读提醒、父子会话、文件预览和回退的图解。">
+<meta property="og:url" content="https://phoenix0qi.github.io/Agent-HUD-Workbench/Guide.html"><meta property="og:image" content="https://phoenix0qi.github.io/Agent-HUD-Workbench/media/cover.jpg">
+<title>使用手册 · Agent HUD 会话工作台</title>
+<link rel="icon" href="media/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<div class="wrap navbar">
+<a href="index.html" class="brand" aria-label="Agent HUD 会话工作台首页"><img src="media/mark.svg" width="34" height="34" alt="">Agent HUD<span>会话工作台</span></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false">菜单</button>
+<nav aria-label="主导航" id="nav"><a href="index.html">首页</a>
+<a href="index.html#film">宣传片</a><a href="index.html#scenes">操作演示</a><a href="Guide.html" aria-current="page">使用手册</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench">GitHub ↗</a>
+</nav>
+<div class="tools"><button class="theme" id="theme" aria-label="切换明暗外观" title="切换明暗外观"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 3.2a8.8 8.8 0 0 1 0 17.6Z" fill="currentColor"/></svg></button><a class="topcta" href="index.html#get">下载</a></div>
+</div>
+</header>
+<main class="wrap manual" id="main">
+<aside class="guidepanel">
+<div class="gtoolbar"><a href="#main">使用手册</a><button id="print" aria-label="打印或另存 PDF">打印 ↗</button></div>
+<label class="gsearch"><input id="search" type="search" aria-label="搜索手册内容" placeholder="搜问题、功能或快捷键"><kbd>/</kbd></label>
+<p id="hits" role="status"></p><div id="results" hidden></div>
+<nav id="toc" aria-label="手册目录"><a href="#install"><span>01</span> 安装与校验</a><a href="#chat"><span>02</span> 在浮窗里读写</a><a href="#answer"><span>03</span> 核对并发送</a><a href="#seen"><span>04</span> 原窗口已读同步</a><a href="#tree"><span>05</span> 展开父子会话</a><a href="#preview"><span>06</span> 并排预览文件</a><a href="#relay"><span>07</span> 协作与用量</a><a href="#privacy"><span>08</span> 连接与隐私</a><a href="#fix"><span>09</span> 常见问题与回退</a><a href="#compare"><span>10</span> 和上游版的区别</a></nav>
+<a class="gfile" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip">离线手册与视频 ↓</a>
+</aside>
+<div class="pages">
+<header class="guideintro">
+<div class="version"><i></i>Windows x64<span>·</span>0.6.14+54</div><h1>从第一条会话开始。</h1>
+<p>先打开一个已有的 AI 会话，试着在屏幕边缘读一条回复。下面的图和视频使用示例数据，你可以按自己的节奏操作。</p>
+<div class="buttons"><a href="index.html#try" class="btn main">试答一道练习题</a><a href="index.html#film" class="btn ghost">看 50 秒宣传片</a></div>
+</header>
+<article id="install" tabindex="-1" data-terms="下载 便携版 portable WebView2 setup EXE ZIP 哈希 代码签名"><small class="glabel">第 01 节</small><h2>安装与校验</h2><p class="lead">只想先看看就用便携版。希望长期使用开始菜单和客户端连接，可以选安装版。两种方式都需要 64 位 Windows。</p>
+<ol>
+<li>先用现有的 AI 客户端打开一条日常会话。工作台本身不提供账号、模型或额度。</li>
+<li>保存各处未发送的草稿，退出正在运行的 HUD。<a href="index.html#get">选择一个下载包</a>。建议先核对下面的校验值。</li>
+<li>安装版运行 <code>…-setup.exe</code>，根据提示完成安装。便携版运行 <code>…-portable.exe</code>，或把便携 ZIP 整包解压后双击 <code>Agent HUD.exe</code>。保留同目录的引擎和 MCP 程序。</li>
+<li>打开工作台，在屏幕边缘找到小图标条。把鼠标移上去，展开会话列表。已有程序可能藏在系统托盘里。</li>
+</ol>
+<aside class="callout"><b>已有上游版时</b>安装器使用当前用户的 <code>%LOCALAPPDATA%\Agent HUD</code>。会关闭该目录内运行的 HUD，备份将被替换的程序和入口。请先保存草稿。便携版跳过安装注册，但仍会写入用户目录中的运行缓存和设置。</aside>
+<h3>确认文件下载完整</h3>
+<p>在下载目录打开 PowerShell，按下载的文件名修改下面的命令。将结果和同一版本的 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/SHA256SUMS.txt">SHA-256 清单</a> 逐字比对。不同就先别运行，回到<a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B54">发布页</a>重新下载。</p>
+<pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\Agent-HUD-Workbench-0.6.14.54-x64-setup.exe'</code></pre>
+<p>本次工作台与安装包未做发布者数字签名。哈希用于检查内容是否一致，无法单独证明发布者身份。WebView2 缺失时，安装版会尝试使用微软签名的联网引导程序。便携版可先安装<a href="https://developer.microsoft.com/microsoft-edge/webview2/">微软 WebView2 Evergreen Runtime</a>。</p>
+</article>
+<article id="chat" tabindex="-1" data-terms="置顶 项目 搜索 快捷键 窗口 锁定 追加 收起 草稿 发送 排队 Ctrl Enter"><small class="glabel">第 02 节</small><h2>在浮窗里读写</h2><p class="lead">例如，先请 AI 找两条徒步路线。等回复到了，在写行程表的窗口上方就能读到。</p>
+<figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，左侧是按项目整理的会话，选中项带有色条，右侧是对话和草稿区"><img src="media/sessions.png" loading="lazy" alt="左侧是按项目整理的会话，选中项带有色条，右侧是对话和草稿区"></button><figcaption>左侧是按项目整理的会话，选中项带有色条，右侧是对话和草稿区　·　点图放大</figcaption></figure>
+<ol>
+<li>在浮窗点会话标题，或在完成提醒中点「在浮窗查看」。左侧会高亮当前会话。点右侧标题下的定位按钮可以重新找到对应行。</li>
+<li>长列表可以用搜索、状态筛选、项目置顶和会话置顶整理。「近 30 天」没找到时，再切到全部历史。展开后可用锁形按钮保持面板。</li>
+<li>把补充要求写在右侧。<kbd>Enter</kbd> 换行，<kbd>Ctrl</kbd> + <kbd>Enter</kbd> 或「发送」提交普通消息。发送前先核对会话名。进行中的任务如有「追加」或「排队」，按想让它接收的时机选择。</li>
+<li>切去另一个会话再回来，同一运行期间会保留当前草稿。重载网页、重启和升级前请自行保存重要文字。</li>
+</ol>
+<p>客户端忙、队列暂停或会话未打开时，已排队的消息可能稍后才被接收。<a href="#fix">怎么判断需不需要重发</a></p><details class="movie"><summary>10 秒演示 · 浮窗会话</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/sessions.mp4" poster="media/sessions.png" aria-label="浮窗会话演示，含鼠标位置和按键提示"></video><p>左边选会话，右边看回复。在两条会话之间切换，刚写的草稿还在。</p></details></article>
+<article id="answer" tabindex="-1" data-terms="多道追问 组合 纯文字 没有选项 上一题 下一题 翻页 核对 卡住 取消 问答 原题 被遮挡 2.2 秒 失败 等待 输入法 权限 送达未确认 12 秒"><small class="glabel">第 03 节</small><h2>核对并发送</h2><p class="lead">原窗口还在当前聊天、只是被别的窗口挡住时，可以直接在浮窗里回答支持的 Codex 追问。单道文字题和同一组里的多道题都能答。</p>
+<div class="twoshots"><figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，先选答案，选中时还没发送"><img src="media/answer.png" loading="lazy" alt="先选答案，选中时还没发送"></button><figcaption>先选答案，选中时还没发送　·　点图放大</figcaption></figure><figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，后台核对期间可取消"><img src="media/checking.png" loading="lazy" alt="后台核对期间可取消"></button><figcaption>后台核对期间可取消　·　点图放大</figcaption></figure></div>
+<ol>
+<li>没有选项时，直接在「输入回答」里写字。有选项时，可以点选或填「其他回答」。整组追问请看<a href="#batch">翻题示例</a>。多选题、权限审批和无法确认目标的情况，按卡片提示回原客户端操作。</li>
+<li>点「核对并发送」。按钮是灰色时，先看是否还有空题。Windows 会在后台读取当前表单，不主动切换到 Codex。键入自定义文字时，输入框需要正常获得键盘焦点。</li>
+<li>若需要预检，新版 Windows 主机会立即核对，界面最多等待 <b>2.2 秒</b>。期间可以点「取消」。取消或超时后，迟到的核对结果不会触发这次发送。</li>
+<li>题号、会话、题目和选项匹配，且原题仍待回答，才继续提交。提交时还会复查原表单。原窗口有不同草稿时，不直接覆盖。</li>
+</ol>
+<h3 id="batch">第一题写字，第二题做选择</h3>
+<p>题卡上方的「1 / 2」表示你在看第一题。「已答 1/2」表示整组还少一份答案。还没想好也可以先点「下一题」，再用「上一题」回来改。点「已答」可跳到第一道未答题。</p>
+<div class="twoshots"><figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，文字可以直接填，第一次翻页前不用发送"><img src="media/multiple.png" loading="lazy" alt="文字可以直接填，第一次翻页前不用发送"></button><figcaption>文字可以直接填，第一次翻页前不用发送　·　点图放大</figcaption></figure><figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，两题都已回答，右下角的按钮可以点了"><img src="media/multiple-ready.png" loading="lazy" alt="两题都已回答，右下角的按钮可以点了"></button><figcaption>两题都已回答，右下角的按钮可以点了　·　点图放大</figcaption></figure></div>
+<p>两题都填好后，在任一页点一次「核对并发送」。工作台会在后台逐页检查，再将整组答案一起提交。核对时请暂时不要在原题上改字或切换页码。题号或原题有变化时会停下。若原窗口已有部分草稿，请在原窗口确认后再决定是否重试。</p>
+<details class="movie"><summary>10 秒演示 · 翻题、修改、一起发</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/multiple.mp4" poster="media/multiple.png" aria-label="输入提示牌文字，选位置，回到上一题后发送"></video><p>给第二入口写一句路标，选好摆放位置，再回到上一题检查。<a href="media/multiple.mp4" download>保存这段演示</a></p></details>
+<h3>遇到异常时</h3>
+<aside class="callout"><b>2.2 秒只算预检</b>真正请求提交后，还需要等 Codex 记下匹配的答案。工作台最多再轮询回执 8 秒，这段时间不自动重发。若显示「送达未确认」，请先回原会话看一次。</aside>
+<figure class="portrait"><button type="button" class="zoom" title="放大图片" aria-label="放大图片，没能核对时，答案留在卡片上，可以检查后再试"><img src="media/unverified.png" loading="lazy" alt="没能核对时，答案留在卡片上，可以检查后再试"></button><figcaption>没能核对时，答案留在卡片上，可以检查后再试　·　点图放大</figcaption></figure>
+<p>原窗口关闭、切到别的聊天、表单未对 Windows 暴露或存在多个同名问题，都可能让核对失败。先确认原题还在等待，再试一次，或直接在原窗口作答。题卡角上的秒数表示题目出现了多久。</p>
+<p><a href="index.html#try">在网页练习区试试翻题、取消和核对失败</a>。使用 <code>hud_ask_user</code> 创建的工作台题卡走另一条请求通道，按同一个题号接收答案。<a href="#privacy">了解双端追问</a>。</p><details class="movie"><summary>10 秒演示 · 后台答题</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/answer.mp4" poster="media/answer.png" aria-label="后台答题演示，含鼠标位置和按键提示"></video><p>点选只会填好答案。按下「核对并发送」，工作台才会核对原题。没核对上，可以留着答案再试。</p></details></article>
+<article id="seen" tabindex="-1" data-terms="未读 红点 标记 手动 提醒 稍后 Claude Codex Antigravity"><small class="glabel">第 04 节</small><h2>原窗口已读同步</h2><p class="lead">早上已经在客户端看过预算结果，回到浮窗，不必再逐条点掉同一轮的自动提醒。</p>
+<figure class="portrait"><button type="button" class="zoom" title="放大图片" aria-label="放大图片，预算会话刚完成，列表和所属项目同时显示未读"><img src="media/seen.png" loading="lazy" alt="预算会话刚完成，列表和所属项目同时显示未读"></button><figcaption>预算会话刚完成，列表和所属项目同时显示未读　·　点图放大</figcaption></figure>
+<p>Codex 需要能匹配这一轮的已读记录。Antigravity 和 Claude Desktop 使用各自能提供的查看时间或标签页聚焦时间。记录不明确时保留原状态。原窗口只是被遮挡，不足以认定回复已读。</p>
+<ul><li>读到同一轮的证据后，工作台更新自动未读和对应的完成提醒。同步随刷新发生，可能稍有延迟。</li>
+<li>想晚点复核，点击信封手动标为未读。之后收到原窗口的已读信号，手动标记仍会保留。</li>
+<li>这是从原客户端到工作台的单向同步。在工作台点信封，不会改动原客户端的数据库。需要操作的题卡和审批仍留给你处理。</li></ul><details class="movie"><summary>10 秒演示 · 已读同步</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/seen.mp4" poster="media/seen.png" aria-label="已读同步演示，含鼠标位置和按键提示"></video><p>原客户端提供这一轮的已读记录后，自动提醒随之收起。想留到晚上处理，点信封手动标为未读。</p></details></article>
+<article id="tree" tabindex="-1" data-terms="子任务 子智能体 上一级 嵌套 分支 只读 父子会话树"><small class="glabel">第 05 节</small><h2>展开父子会话</h2><p class="lead">主会话在汇总反馈，某个子任务还在等待。展开它，看看负责哪部分、做到了哪一步。</p>
+<ol><li>在浮窗或浏览器总控制台，找到会话下的「3 个子会话」一类入口。数字是当前层能识别的直接子会话数量。</li><li>点箭头展开，再点下一级的箭头。每层按需读取，每页最多 16 条。展开不会把子会话重复计入主列表总数。</li>
+<li>点子会话读记录。它的输入区为只读，点上一级标题按层返回主会话后继续写。原来的父会话草稿会保留。</li></ol>
+<figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级"><img src="media/branches.png" loading="lazy" alt="浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级"></button><figcaption>浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级　·　点图放大</figcaption></figure>
+<figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，浏览器中查看「归类高频建议」，对话标题上方显示上一级"><img src="media/tree.png" loading="lazy" alt="浏览器中查看「归类高频建议」，对话标题上方显示上一级"></button><figcaption>浏览器中查看「归类高频建议」，对话标题上方显示上一级　·　点图放大</figcaption></figure>
+<p>只有原始记录明确提供父子关系、来源一致且能找到父项时才会显示分支。不会按标题猜测，也不会把跨客户端转交当作父子关系。</p>
+<details class="movie"><summary>10 秒演示 · 父子会话</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/tree.mp4" poster="media/tree.png" aria-label="父子会话演示，含鼠标位置和按键提示"></video><p>从主会话一路展开到「归类高频建议」。子会话只读，点上一级就能回到原任务。</p></details></article>
+
+<article id="preview" tabindex="-1" data-terms="浏览器 总控制台 Markdown HTML 图片 拖放 预览 源码 本机 文件 并排对比 Esc"><small class="glabel">第 06 节</small><h2>并排预览文件</h2><p class="lead">打开本机总控制台，在一边看对话，另一边看文件。适合核对报表、交付清单和图片。</p>
+<ol>
+<li>点浮窗底部的「浏览器总控制台」图标。也可以在桌面应用的会话页点「浏览器」→「本机总控制台」→「打开浏览器」。本机访问无需打开局域网。</li>
+<li>选会话，点助手回复下面的文件名。没有文件按钮时，点标题旁的「预览」→「选择文件」，或把本地文件拖进聊天区域。</li>
+<li>HTML 和 Markdown 可在「预览」和「源码」间切换。图片支持「适应窗口」和「原始大小」。点「宽屏」给内容留出更多空间。</li>
+<li>按 <kbd>Esc</kbd> 或点右上角关闭。切换会话时，旧预览自动关闭。窄屏会先隐藏列表，手机宽度下预览单独显示。</li>
+</ol>
+<figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，客流报告和会话并排打开，周末两天人数可以逐项复核"><img src="media/preview.png" loading="lazy" alt="客流报告和会话并排打开，周末两天人数可以逐项复核"></button><figcaption>客流报告和会话并排打开，周末两天人数可以逐项复核　·　点图放大</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>支持内容</th><th>大小上限</th><th>查看方式</th></tr></thead><tbody>
+<tr><td>HTML、HTM、MD、Markdown、TXT</td><td>1 MiB</td><td>UTF-8 文本。HTML 和 Markdown 有静态排版。</td></tr>
+<tr><td>PNG、JPEG、JPG、GIF、WebP</td><td>6 MiB</td><td>浏览器解码，不支持独立 SVG。</td></tr></tbody></table></div>
+<h3>让助手提供可点开的文件</h3>
+<p>可以这样说，「请把报告写到项目里的 <code>reports/week.html</code>，在最终回复里用 Markdown 链接指向这个文件。」例如 <code>[首周回顾](reports/week.html)</code>。只写一段文件名、放在代码块里或发网站链接，通常不会出现预览按钮。</p>
+<p>项目链接只接受当前助手回复中明确引用、位于本机工作目录内的普通文件。隐藏文件、链接跳转、网络路径和无法确认归属的路径会被拒绝。云盘占位文件也可能因路径检查被拒绝，可用「选择文件」。预览展示当前文件内容，文件之后可能被修改。</p>
+<aside class="callout"><b>为什么图表可能没出现</b>静态 HTML 预览会禁用脚本、外部资源和表单。依赖 JavaScript 生成的图表可能为空。可切到源码，或让助手输出静态 HTML 或 PNG。</aside>
+<details class="movie"><summary>10 秒演示 · 文件并排预览</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/preview.mp4" poster="media/preview.png" aria-label="文件并排预览演示，含鼠标位置和按键提示"></video><p>在本机总控制台点开回复里的文件，对照 HTML 图表、Markdown 清单或图片。按 Esc 关掉预览。</p></details></article>
+<article id="relay" tabindex="-1" data-terms="转交 接力 辅助 用量 Token 区间 明暗主题 智能体互发消息"><small class="glabel">第 07 节</small><h2>协作与用量</h2><p class="lead">如果想让另一条会话再核一次报告，可以只转交需要复核的那一段。</p>
+<ol><li>需要发消息时，先确认已启用「智能体互发消息」，两条会话均能被工作台识别，目标客户端可以接收。</li>
+<li>在总控制台找到要复核的消息，点旁边的「转交」。选来源和接收会话，检查或改写草稿。不要把无关的个人资料一起带过去。</li>
+<li>确认后再点「确认转交」。在「协作」页看已送达或排队状态。转交不会自动把本地附件交给另一台电脑。对方能否答复取决于客户端连接和 MCP 支持。</li>
+<li>要等下一次回复再处理，可以用「新建接力」。下一条回复到达后先生成待确认草稿。关闭或重新加载网页会清空接力。</li></ol>
+<figure class="portrait"><button type="button" class="zoom" title="放大图片" aria-label="放大图片，确认转交前，核对来源、接收会话、消息内容和回复选项"><img src="media/handoff.png" loading="lazy" alt="确认转交前，核对来源、接收会话、消息内容和回复选项"></button><figcaption>确认转交前，核对来源、接收会话、消息内容和回复选项　·　点图放大</figcaption></figure>
+<p>在「用量」页切换 24 小时、7 天、30 天，查看记录到的 Token、活跃会话和各智能体分布。点右上角的明暗按钮换主题。显示范围取决于本机能读取的数据，结算以对应服务为准。</p>
+<figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，深色外观下的用量视图，图中为示例数据"><img src="media/usage.png" loading="lazy" alt="深色外观下的用量视图，图中为示例数据"></button><figcaption>深色外观下的用量视图，图中为示例数据　·　点图放大</figcaption></figure><details class="movie"><summary>10 秒演示 · 协作与用量</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/usage.mp4" poster="media/usage.png" aria-label="协作与用量演示，含鼠标位置和按键提示"></video><p>用「转交」准备草稿，核对目标会话后再发。再看看这一周的用量和协作记录。</p></details></article>
+<article id="privacy" tabindex="-1" data-terms="安全 数据隐私 访问 远程 局域网 手机 TLS 证书 配对码 MCP 追问 管理 退出"><small class="glabel">第 08 节</small><h2>连接与隐私</h2><p class="lead">本页是静态说明站。能看到真实会话的总控制台，需要你从工作台主动打开。</p>
+<h3>本机与局域网</h3>
+<ul><li><b>本机</b>　由应用打开默认浏览器，连接最多保留 8 小时。不要转发首次打开的地址。退出页面会注销该连接，桌面端也能点「关闭本机访问」。</li>
+<li><b>局域网</b>　默认关闭。在可信网络选本机地址，先用「开启只读访问」。从另一台设备打开屏幕所示地址，核对自签名证书的 SHA-256 指纹，再输入一次性配对码。无法确认指纹时不要连接。</li>
+<li>配对设备能读会话和用量。可发送模式还允许新建、发送和转交。两种模式均不能调用电脑的项目文件预览接口。自己在浏览器里选择或拖入的文件由浏览器本地处理。</li>
+<li>关闭设置面板并不会立即断开连接。用完请点「断开并关闭」，或等两小时自动断开。不要把配对码、含密钥的网址或完整会话记录贴到公开问题里。</li></ul>
+<h3>双端追问与普通 Codex 题卡</h3>
+<p>后台核对支持可唯一定位的 Codex 单题和完整题组。多道题需要原窗口提供对应的页码和翻页按钮。要让助手主动向工作台发起同题问答，需单独配置 Agent HUD MCP 以及对应的问答工具。安装版开始菜单中的「启用 Codex 双端追问」会修改当前用户 Codex 的指令文件，先阅读<a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/src/tooling/windows-workbench/codex/questions.md">实际添加的文字</a>。它只配置问答偏好，无法替你接通工具。</p>
+<p>工具可用时，同一道追问使用同一个题号。你在聊天或浮窗选一个地方答即可。权限审批仍应在可信原客户端处理。停用可运行安装目录下 <code>workbench-codex\停用 Codex 双端追问.cmd</code>。</p>
+</article>
+<article id="fix" tabindex="-1" data-terms="发送失败 没收到 等待 回执 取消 卸载 回退 设置 无响应 浏览器 找不到 解决故障 原窗口"><small class="glabel">第 09 节</small><h2>常见问题与回退</h2><p class="lead">先看提示里写的是没有发送，还是提交之后还没有收到回执。这两个状态的处理办法不同。</p>
+<div class="tablewrap"><table><thead><tr><th>看到的情况</th><th>下一步</th></tr></thead><tbody>
+<tr><td>只有「复制草稿」</td><td>先确认版本。旧版无法从共用表单发送。新版遇到题组不完整、同名题或已尝试提交的情况，也可能只保留草稿。请回原窗口核实。</td></tr>
+<tr><td>核对并发送是灰色的</td><td>点「已答」回到尚未回答的题。纯文字需要至少一个非空白字符。<a href="#batch">查看翻题示例</a>。</td></tr>
+<tr><td>正在后台核对</td><td>还没发送。可以取消，等待核对完成也可以。新版预检上限 2.2 秒，旧主机可能仍沿用 12 秒。</td></tr>
+<tr><td>未发送，草稿已保留</td><td>确认原题仍在等待。移除冲突的原窗口草稿前先备份，再在同一张卡重试。</td></tr>
+<tr><td>送达未确认</td><td>可能已经提交。先查原会话，不要连点、重复回答或另开一道相同问题。</td></tr>
+<tr><td>已排队</td><td>普通消息已进入队列。检查原会话是否打开、是否暂停，等待接收。</td></tr>
+<tr><td>预览不可用</td><td>确认文件存在、未超限，且是支持的格式。也可以从浏览器选取本地文件。</td></tr>
+<tr><td>找不到会话或子任务</td><td>检查客户端和数据来源、搜索范围、项目筛选。首次收集需要时间。没有原始父子关系的会话会独立显示。</td></tr>
+</tbody></table></div>
+<h3>更新和回退</h3>
+<p>先保存草稿，记下当前版本。可在开始菜单里运行「导出浮窗设置」保存外观。安装版运行对应安装包更新。在 Windows 设置的「已安装的应用」里卸载会话工作台，可以恢复接管时备份的上游程序。如果没有备份的上游版，卸载只移除工作台管理的文件。</p>
+<p>便携版退出后换回之前保存的整套文件即可。不要混用不同版本的主程序、引擎和 MCP。用户数据与缓存可能保留。卸载工作台不会把用户手工选择的客户端接入设置全部重置。</p>
+<p><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a>时，请写出版本、客户端、原窗口是否仍在对应会话、操作顺序和提示文字。请遮盖真实会话、目录和账号信息。</p>
+</article>
+<article id="compare" tabindex="-1" data-terms="上游 官方 开源 版本 变化 社区版 比较"><small class="glabel">第 10 节</small><h2>和上游版的区别</h2><p class="lead">这是一条基于 Agent HUD v0.6.14 的 Windows 社区分支。下面以上游 v0.7.10 和相关开发提交为参照。</p>
+<ul>
+<li><b>沿用工作台的操作习惯</b>　浮窗分栏读写、项目置顶、会话调度、跨任务提醒与接力，以及已有 Codex 会话的后台答题。</li>
+<li><b>本次借鉴</b>　结合上游的<a href="https://github.com/jazzenchen/agent-hud-open/commit/4b0a1a29">已读判断</a>，补上工作台的手动未读保护。参考<a href="https://github.com/jazzenchen/agent-hud-open/releases/tag/v0.7.9">网页会话树和 HTML 预览</a>，在浮窗和总控制台加入逐级查看，在总控制台提供文件并排预览。</li>
+<li><b>仍有区别</b>　上游有归档恢复、接管状态、更多附件和多币种费用能力。工作台有自己的数据边界和发布节奏。请按需要选版本。</li>
+</ul>
+<div class="readmore"><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">查看变更明细 ↗</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/TESTING.md">阅读验证报告 ↗</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/DEPLOY.md">自己部署文档 ↗</a></div></article>
+</div></main>
+<footer>
+<div class="wrap"><div class="footbrand"><a href="index.html" class="brand"><img src="media/mark.svg" width="29" height="29" alt="">Agent HUD<span>会话工作台</span></a>
+<div><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/SECURITY.md">隐私与安全</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">版本记录</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip">离线手册 ↓</a></div>
+</div>
+<p>基于 <a href="https://github.com/jazzenchen/agent-hud-open">Agent HUD</a> v0.6.14 的独立社区版本。由 <a href="https://github.com/Phoenix0qi">Phoenix0qi</a> 发布，遵循 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/LICENSE">Apache-2.0</a>。与上游及所支持的客户端厂商无隶属关系。</p>
+</div></footer>
+<dialog id="lightbox" aria-label="放大查看"><form method="dialog"><button class="close" aria-label="关闭放大图">×</button></form><div><img alt="" id="large"></div></dialog>
+</body>
+</html>

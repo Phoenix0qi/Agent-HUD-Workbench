@@ -1,0 +1,192 @@
+/* Only the reading areas gain contrast. Keep the gaps, panel, blank
+   chat history and window edges at the opacity chosen on this screen. */
+@media (forced-colors: none) {
+  .hud-scene[data-palette] {
+    --ah-reading-film: linear-gradient(var(--ah-shield), var(--ah-shield));
+    --ah-strip-film: linear-gradient(
+      var(--ah-bare-shield),
+      var(--ah-bare-shield)
+    );
+  }
+  .hud-scene[data-palette]
+    .hud-expanded-surface[data-reading]
+    .hud-source-footer,
+  .hud-scene[data-palette]
+    :is(
+      .hud-session-head,
+      .hud-session-search,
+      .hud-session-empty,
+      .hud-dispatch-label,
+      .hud-dispatch-read,
+      .hud-quiet-choice,
+      .inline-chat-history,
+      .inline-chat-heading,
+      .inline-chat-compose,
+      .inline-chat-new-fields,
+      .inline-chat-status
+    ) {
+    background-image: var(--ah-reading-film);
+    border-radius: 8px;
+  }
+  .hud-scene[data-palette] .hud-approval-content {
+    --hud-on-question-action: #fff;
+    background-color: var(--hud-reading-card);
+    background-image: var(--ah-reading-film);
+    color: var(--ah-ink);
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .hud-scene[data-palette] .hud-request-actions input::placeholder {
+    color: var(--ah-muted);
+    opacity: 1;
+  }
+  .hud-scene[data-palette] .hud-request-actions input:focus-visible {
+    box-shadow: 0 2px var(--ah-accent);
+  }
+  .hud-scene[data-palette]
+    .hud-request-actions
+    :is(input, button[aria-pressed] span:not([aria-hidden])) {
+    font-size: calc(12px * var(--hud-text-factor, 1)) !important;
+    line-height: 1.45;
+  }
+  .hud-scene[data-palette] .hud-request-actions [data-return-to-window] {
+    color: var(--ah-accent) !important;
+    border: 1px solid var(--ah-line) !important;
+    background: color-mix(in srgb, var(--ah-accent) 8%, transparent) !important;
+  }
+  .hud-scene[data-palette] .hud-request-actions button:not([aria-pressed]) {
+    min-height: 27px;
+  }
+  .hud-scene[data-palette]
+    .hud-request-actions
+    button[aria-pressed]:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px var(--ah-accent);
+  }
+  .hud-scene[data-palette][data-motion="on"]
+    .hud-request-actions
+    button[aria-pressed] {
+    transition:
+      background-color 140ms var(--ah-ease),
+      box-shadow 140ms var(--ah-ease);
+  }
+  .hud-scene[data-palette] .hud-request-actions button[aria-pressed="true"] {
+    border-color: var(--ah-accent) !important;
+    background: color-mix(
+      in srgb,
+      var(--ah-accent) 11%,
+      transparent
+    ) !important;
+  }
+  .hud-scene[data-palette] .hud-source-sessions .hud-pinned-toggle {
+    background-image: var(--ah-reading-film);
+  }
+  .hud-scene[data-palette]
+    .hud-expanded-surface
+    [data-hud-section]:not(
+      [data-hud-section="sessions"],
+      :has([data-hud-section])
+    ) {
+    box-shadow: inset 0 0 0 100vmax var(--ah-bare-shield);
+    border-radius: 8px;
+  }
+  .hud-scene[data-palette] .hud-session-row {
+    isolation: isolate;
+  }
+  .hud-scene[data-palette] .hud-session-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0;
+    background: var(--ah-shield);
+  }
+  .hud-scene[data-palette]
+    .hud-session-row:not(.hud-session-row + .hud-session-row)::before {
+    border-radius: 8px 8px 0 0;
+  }
+  .hud-scene[data-palette]
+    .hud-session-row:not(:has(+ .hud-session-row))::before {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .hud-scene[data-palette] .hud-session-row + .hud-session-row::after {
+    content: "";
+    position: absolute;
+    inset: 0 8px auto 36px;
+    background: color-mix(in srgb, var(--ah-muted) 11%, transparent);
+    height: 1px;
+    pointer-events: none;
+  }
+  .hud-scene[data-palette] .hud-project-controls,
+  .hud-scene[data-palette] .hud-pinned-toggle {
+    margin-bottom: 3px;
+  }
+  .hud-scene[data-palette] .inline-chat-turn {
+    border-radius: 7px;
+    background-color: var(--ah-shield);
+    box-shadow: 0 0 0 4px var(--ah-shield);
+  }
+  .hud-scene[data-palette] .hud-mark-strip:has(.hud-agent-number) {
+    background-image: var(--ah-strip-film);
+  }
+  /* One tint per row: stacking both selection and hover underneath a
+     translucent badge used to wash out timestamps and running labels. */
+  .hud-scene[data-palette]
+    .hud-source-sessions
+    .hud-session-row:is(
+      :hover,
+      :focus-within,
+      :has(.hud-session-item[aria-pressed="true"])
+    ) {
+    background-color: transparent;
+  }
+  .hud-scene[data-palette] .hud-session-row:is(:hover, :focus-within)::before {
+    --highlight: color-mix(in srgb, var(--ah-accent) 4%, transparent);
+    background-image: linear-gradient(var(--highlight), var(--highlight));
+  }
+  /* A continuous selection across the title, status and actions. Give it
+     its own reading surface so hover and the wallpaper cannot add a tint. */
+  .hud-scene[data-palette]
+    .hud-source-sessions
+    .hud-session-row:has(.hud-session-item[aria-pressed="true"]) {
+    --ah-muted: color-mix(in srgb, var(--ah-ink) 85%, rgb(var(--ah-card)));
+    --ah-faint: color-mix(in srgb, var(--ah-ink) 78%, rgb(var(--ah-card)));
+    --list-meta: var(--ah-muted);
+    --list-muted: var(--ah-muted);
+    --list-running: color-mix(in srgb, var(--ah-active) 76%, var(--ah-ink));
+    --list-waiting: color-mix(in srgb, var(--ah-wait) 78%, var(--ah-ink));
+    box-shadow: none;
+    outline: none;
+  }
+  .hud-scene[data-palette]
+    .hud-source-sessions
+    .hud-session-row:has(.hud-session-item[aria-pressed="true"])::before {
+    background: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--ah-accent) 22%, transparent),
+        color-mix(in srgb, var(--ah-accent) 12%, transparent)
+      )
+      color-mix(in srgb, rgb(var(--ah-card)) 88%, var(--ah-shield));
+    box-shadow:
+      inset 4px 0 var(--ah-accent),
+      inset 0 0 0 1px color-mix(in srgb, var(--ah-accent) 45%, transparent);
+    border-radius: inherit;
+  }
+  .hud-scene[data-palette]
+    .hud-session-item[aria-pressed="true"]
+    .hud-session-title {
+    font-weight: 600;
+  }
+  /* Popovers sit directly over other glyphs, not just the desktop. */
+  .hud-scene[data-palette] :is(.hud-project-menu, .hud-read-menu) {
+    background: rgb(var(--ah-card));
+  }
+}
+@media (forced-colors: active) {
+  .hud-scene[data-palette]
+    .hud-source-sessions
+    .hud-session-row:has(.hud-session-item[aria-pressed="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

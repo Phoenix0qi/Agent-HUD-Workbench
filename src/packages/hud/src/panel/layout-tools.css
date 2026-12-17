@@ -1,0 +1,50 @@
+.hud-layout-tools,
+.hud-layout-tools button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.hud-layout-tools button {
+  justify-content: center;
+  height: 26px;
+  color: inherit;
+  gap: 4px;
+  font-size: 11px;
+  background: transparent;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.hud-layout-tools .hud-save-layout {
+  color: var(--hud-reading-muted, inherit);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.hud-layout-tools button:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.hud-layout-tools button[data-error] {
+  color: #dd7b57;
+}
+.hud-layout-tools button span {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hud-source-footer {
+  container-type: inline-size;
+}
+@container (width < 360px) {
+  .hud-layout-tools button {
+    padding-inline: 3px;
+  }
+  .hud-layout-tools button span {
+    max-width: 60px;
+  }
+}
+@container (width < 285px) {
+  .hud-layout-tools button span {
+    display: none;
+  }
+}

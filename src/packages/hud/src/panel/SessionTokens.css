@@ -1,0 +1,175 @@
+.hud-session-tokens {
+  inline-size: 55px;
+  max-inline-size: 100%;
+  justify-self: end;
+  color: var(--list-muted, currentColor);
+  font-size: calc(10.5px * var(--hud-text-factor, 1));
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: end;
+}
+.hud-chat-tokens {
+  margin: 4px 0 0;
+  color: var(--chat-muted);
+  font-size: calc(11px * var(--hud-text-factor, 1));
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.hud-token-total {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  column-gap: 4px;
+  list-style: none;
+}
+.hud-token-total b {
+  color: var(--chat-ink);
+  font-size: calc(12px * var(--hud-text-factor, 1));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+summary.hud-token-total {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.hud-token-total::-webkit-details-marker {
+  display: none;
+}
+.hud-token-total:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.hud-token-total svg {
+  align-self: center;
+}
+.hud-chat-tokens[open] .hud-token-total svg {
+  transform: rotate(180deg);
+}
+.hud-token-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
+  gap: 4px 10px;
+  margin: 5px 0 0;
+  padding: 5px 0 0;
+  border-top: 1px solid var(--chat-border);
+}
+.hud-token-breakdown div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 4px;
+}
+.hud-token-breakdown dd {
+  margin: 0;
+  color: var(--chat-ink);
+}
+.hud-inline-chat-layout .inline-chat-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 3px 5px;
+  align-items: center;
+  max-height: max(84px, 45%);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.hud-inline-chat-layout .inline-chat-heading > div:first-child {
+  display: contents;
+}
+.hud-inline-chat-layout .inline-chat-heading strong {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.hud-inline-chat-layout .inline-chat-identity {
+  grid-area: 2/1/3/-1;
+  margin: 0;
+}
+.hud-inline-chat-layout .hud-chat-tokens {
+  grid-area: 3/1/4/-1;
+  margin: 0;
+}
+.inline-chat-heading .hud-chat-pin-pair {
+  display: none;
+}
+.hud-inline-chat-layout .inline-chat-heading .hud-chat-pin-pair {
+  display: inline-flex;
+  grid-area: 1/2;
+}
+.hud-inline-chat-layout .inline-chat-heading .hud-local-pin,
+.hud-inline-chat-layout .inline-chat-heading .hud-session-pin {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 24px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--chat-muted);
+  border-radius: 6px;
+}
+.hud-inline-chat-layout
+  .inline-chat-heading
+  :is(.hud-session-pin, .hud-local-pin):hover {
+  background: var(--chat-fill);
+}
+.hud-inline-chat-layout
+  .inline-chat-heading
+  .hud-session-pin[aria-pressed="true"] {
+  color: var(--ah-accent, #81b3ff);
+}
+.hud-inline-chat-layout
+  [data-light="true"]
+  .inline-chat-heading
+  .hud-session-pin[aria-pressed="true"] {
+  color: var(--ah-accent, #1460bc);
+}
+.hud-inline-chat-layout .inline-chat-format {
+  grid-area: 1/3;
+}
+.hud-inline-chat-layout .inline-chat-heading .inline-chat-icon {
+  grid-area: 1/4;
+}
+.hud-token-share {
+  display: flex;
+  overflow: hidden;
+  margin: 8px 0 4px;
+  height: 5px;
+  border-radius: 2px;
+}
+.hud-chat-tokens [data-kind="input"] {
+  --kind: #639ef7;
+}
+.hud-chat-tokens [data-kind="output"] {
+  --kind: #32b998;
+}
+.hud-chat-tokens [data-kind="reasoning"] {
+  --kind: #ac83ea;
+}
+.hud-chat-tokens [data-kind="cacheRead"] {
+  --kind: #e5ae53;
+}
+.hud-chat-tokens [data-kind="cacheWrite"] {
+  --kind: #db7999;
+}
+.hud-token-share span {
+  background: var(--kind);
+}
+.hud-token-breakdown dt::before {
+  display: inline-block;
+  content: "";
+  height: 6px;
+  width: 6px;
+  margin-right: 5px;
+  background: var(--kind);
+  border-radius: 2px;
+}
+.hud-token-breakdown {
+  grid-template-columns: repeat(auto-fit, minmax(min(117px, 100%), 1fr));
+  border: none;
+  padding: 1px 0;
+}
+.hud-chat-tokens[open] .hud-token-total {
+  color: var(--chat-ink);
+}

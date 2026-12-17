@@ -1,0 +1,255 @@
+.workspace-list {
+  overflow-anchor: none;
+}
+.workspace-project-item .workspace-watch-toggle,
+.workspace-unwatch {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  color: var(--desk-muted);
+  background: transparent;
+  border-radius: 5px;
+}
+.workspace-project-item[data-local="true"] .workspace-watch-toggle {
+  right: 30px;
+}
+.workspace-project-item[data-local="true"] .workspace-row strong {
+  padding-right: 49px;
+}
+.workspace-project-item .workspace-watch-toggle:not([aria-pressed="true"]) {
+  opacity: 0.65;
+}
+.workspace-project-item:hover .workspace-watch-toggle:not(:disabled),
+.workspace-project-item .workspace-watch-toggle:focus-visible {
+  opacity: 1;
+}
+.workspace-watch-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.workspace-tools .workspace-watch-toggle {
+  margin-right: auto;
+}
+.workspace-tools {
+  flex-wrap: wrap;
+}
+.workspace-tools .workspace-watch-toggle[aria-pressed="true"],
+.workspace-project-item .workspace-watch-toggle[aria-pressed="true"] {
+  color: var(--desk-watch);
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.session-workspace {
+  --desk-watch: #91c7ff;
+  --desk-attention: #efb873;
+}
+[data-theme="light"] .session-workspace {
+  --desk-watch: #215c98;
+  --desk-attention: #8b4900;
+}
+.session-workspace:has(> .workspace-watch) {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "sidebar watches" "sidebar chat";
+}
+.session-workspace:has(> .workspace-watch) .workspace-sidebar {
+  grid-area: sidebar;
+}
+.session-workspace:has(> .workspace-watch) .workspace-chat {
+  grid-area: chat;
+}
+.workspace-watch {
+  min-width: 0;
+  min-height: 0;
+  grid-area: watches;
+  display: flex;
+  flex-direction: column;
+  background: var(--desk-ground);
+  border: 1px solid var(--desk-rule);
+  border-radius: 10px;
+  overflow: hidden;
+  max-height: min(250px, 36dvh);
+}
+.workspace-watch header {
+  display: flex;
+  align-items: center;
+}
+.workspace-watch button {
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.workspace-watch .workspace-unwatch {
+  color: var(--desk-muted);
+}
+.workspace-watch-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 12px;
+  flex: 1;
+}
+.workspace-watch-heading span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted);
+}
+.workspace-watch-heading svg:first-child {
+  color: var(--desk-watch);
+}
+.workspace-watch-heading svg:last-child {
+  margin-left: auto;
+}
+.workspace-watch .workspace-watch-retry {
+  font-size: 12px;
+  color: var(--desk-attention);
+}
+.workspace-watch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 7px 7px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.workspace-watch-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  --state-color: var(--desk-muted);
+}
+.workspace-watch-card[data-state="running"] {
+  --state-color: var(--desk-available);
+}
+.workspace-watch-card[data-state="waiting"] {
+  --state-color: var(--desk-attention);
+}
+.workspace-watch-grid:not(:has(.workspace-watch-card:nth-child(2)))
+  .workspace-watch-card {
+  grid-column: 1/-1;
+}
+.workspace-watch-card .workspace-watch-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: var(--desk-card);
+  border-radius: 7px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.workspace-watch-open:disabled {
+  cursor: default;
+  color: var(--desk-muted);
+}
+.workspace-watch-open:enabled:hover {
+  border-color: var(--desk-rule);
+}
+.workspace-watch-card .workspace-watch-open[aria-current="true"] {
+  border-color: color-mix(in srgb, var(--desk-watch) 52%, transparent);
+  background: color-mix(in srgb, var(--desk-watch) 10%, var(--desk-ground));
+}
+.workspace-watch button:focus-visible {
+  outline: 2px solid var(--desk-watch);
+  outline-offset: -2px;
+}
+.workspace-watch-heading:hover,
+.workspace-watch .workspace-unwatch:hover,
+.workspace-watch-toggle:enabled:hover {
+  color: var(--desk-ink);
+  background: var(--desk-active);
+}
+.workspace-watch-source,
+.workspace-watch-open strong,
+.workspace-watch-summary {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.workspace-watch-source {
+  padding-right: 20px;
+  color: var(--desk-muted);
+  font-size: 11px;
+}
+.workspace-watch-open strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.workspace-watch-summary {
+  font-size: 12px;
+  color: var(--desk-muted);
+}
+.workspace-watch-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--state-color);
+}
+.workspace-watch-state span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-watch-state span:not(.session-unread-dot)::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 5px;
+  vertical-align: 2px;
+}
+.workspace-watch-state time {
+  color: var(--desk-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 1130px) {
+  .session-workspace:has(> .workspace-watch .workspace-watch-grid) {
+    grid-template-columns: clamp(255px, 23vw, 330px) minmax(0, 1fr) clamp(
+        225px,
+        20vw,
+        310px
+      );
+    grid-template-areas: "sidebar chat watches";
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .workspace-watch {
+    align-self: start;
+    max-height: 100%;
+  }
+  .workspace-watch-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 9px 9px;
+  }
+  .workspace-watch-card .workspace-watch-open {
+    padding: 11px 12px;
+    gap: 6px;
+  }
+  .workspace-watch-heading {
+    padding: 12px;
+  }
+}
+@media (max-width: 780px), (max-height: 680px) {
+  .workspace-watch-heading {
+    padding: 6px 9px;
+  }
+  .workspace-watch-card .workspace-watch-open {
+    padding: 6px 8px;
+    gap: 2px;
+  }
+}

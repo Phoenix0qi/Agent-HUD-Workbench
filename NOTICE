@@ -1,0 +1,19 @@
+Agent HUD Workbench / Agent HUD 会话工作台
+Windows community distribution by Phoenix0qi. Based on Agent HUD
+(https://github.com/jazzenchen/agent-hud-open) by its respective contributors.
+Upstream at the fork point: a9b59e7ce49d2cb1f0767df9ddfbc33f48ff6e8b.
+Distributed under Apache-2.0. See LICENSE and docs/third-party.md.
+
+The Workbench maintainers modified the desktop, HUD, session catalog,
+engine, client integration and Windows packaging. Workbench-specific
+changes include in-panel chat, project navigation and pinning, read markers,
+question handling, a local web console, handoffs, session trees, static file
+previews, deployment helpers, regression tests and documentation. This is
+an independent build. It does not imply endorsement by the upstream project
+or by any supported client or model provider.
+
+Read-receipt readers and tests were adapted from jazzenchen/agent-hud-open
+(6dea70b6, 4b0a1a29, 537e810f, b851d69e), with additional guards for local
+review actions and cross-screen state. Other changes are listed in
+docs/CHANGES.md. Retain the original attribution and license notices for
+the included third-party assets.

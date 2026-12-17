@@ -1,0 +1,46 @@
+.hud-project-limit .hud-project-limit-value {
+  display: grid;
+  min-width: max(22px, 2.5ch);
+  max-width: 6ch;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.hud-project-limit-value > span {
+  visibility: hidden;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.hud-project-limit-value input {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  padding: 0 1px;
+  width: 100%;
+  height: 22px;
+  box-sizing: border-box;
+  color: inherit;
+  background: var(--list-soft);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font: inherit;
+  text-align: center;
+  cursor: text;
+  user-select: text;
+  outline: none;
+}
+.hud-project-limit-value input:hover {
+  border-color: var(--list-rule);
+  background: var(--list-hover);
+}
+.hud-project-limit-value input:focus {
+  border-color: var(--list-accent);
+  background: var(--list-current);
+}
+.hud-project-limit-value input[aria-invalid] {
+  border-color: var(--list-waiting);
+}
+@container (width < 380px) {
+  .hud-project-limit .hud-project-limit-value {
+    min-width: 19px;
+  }
+}

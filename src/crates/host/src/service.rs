@@ -1,0 +1,228 @@
+//! The data service: the Backend, the hooks, the product extension and the
+//! phone share, started with the collector worker and stopped on exit.
+use crate::{
+    backend::{Backend, CachedSnapshot},
+    claude_plugin, coordinator, extension, messages, phones, tools,
+};
+use agent_hud_runtime::Runtime;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Condvar, Mutex, PoisonError, RwLock,
+};
+use tauri::Manager;
+
+mod collector;
+mod fair;
+pub(crate) use fair::{lock_within, Fair};
+
+pub(crate) struct Service {
+    pub(crate) backend: Arc<Fair<Backend>>,
+    messages: Arc<messages::AgentMessages>,
+    pub(crate) latest_snapshot: Arc<RwLock<CachedSnapshot>>,
+    pub(crate) stopped: Arc<AtomicBool>,
+    pub(crate) wake: Arc<(Mutex<u8>, Condvar)>,
+    pub(crate) hooks: Arc<Mutex<agent_hud_runtime::hooks::Hooks>>,
+    pub(crate) hook_actions: Arc<Mutex<()>>,
+    pub(crate) extension: Option<Arc<dyn extension::ProductExtension>>,
+    pub(crate) share: Option<Arc<agent_hud_share::PhoneShare>>,
+    /// Serializes local collector operations before they acquire `backend`.
+    pub(crate) collection: agent_hud_runtime::CollectionGate,
+}
+
+/// Wake bits of the collector worker: file changes, or a request to publish.
+pub(crate) const DATA: u8 = 1;
+pub(crate) const REQUEST: u8 = 2;
+
+pub(crate) fn wake_collector(wake: &(Mutex<u8>, Condvar), bits: u8) {
+    let mut changed = wake.0.lock().unwrap_or_else(PoisonError::into_inner);
+    *changed |= bits;
+    wake.1.notify_one();
+}
+
+impl Service {
+    /// Clone the sender before making a messaging call; its queries take the backend lock.
+    pub(crate) fn messages(&self) -> Result<Arc<messages::AgentMessages>, String> {
+        if self.stopped.load(Ordering::Acquire) {
+            return Err("The application is stopping".into());
+        }
+        Ok(Arc::clone(&self.messages))
+    }
+
+    /// Ask the collector worker to republish from its local sources and cached accounts.
+    pub(crate) fn request_pass(&self) {
+        wake_collector(&self.wake, REQUEST);
+    }
+    pub(crate) fn start(
+        app: tauri::AppHandle,
+        mut runtime: Runtime,
+        extension: Option<Arc<dyn extension::ProductExtension>>,
+        tools_directory: std::path::PathBuf,
+        share_directory: Option<std::path::PathBuf>,
+    ) -> Result<Self, String> {
+        let hooks = runtime.hooks_handle();
+        let collection = runtime.collection_gate();
+        let wake = Arc::new((Mutex::new(0u8), Condvar::new()));
+        let watcher_wake = Arc::clone(&wake);
+        runtime.set_change_waker(Arc::new(move || wake_collector(&watcher_wake, DATA)));
+        let request_wake = Arc::clone(&wake);
+        runtime.set_request_waker(Arc::new(move || wake_collector(&request_wake, REQUEST)));
+        let latest_snapshot = Arc::new(RwLock::new(CachedSnapshot::default()));
+        let backend = Arc::new(Fair::new(Backend {
+            runtime,
+            snapshot: None,
+            latest_snapshot: Arc::clone(&latest_snapshot),
+            projected: None,
+            tools: None,
+            extension: extension.clone(),
+            share: None,
+        }));
+        let share = phones::start(
+            share_directory,
+            extension.as_deref(),
+            Arc::downgrade(&backend),
+        );
+        backend.lock().unwrap_or_else(PoisonError::into_inner).share = share.clone();
+        if let Some(product) = &extension {
+            let snapshots = Arc::downgrade(&backend);
+            let queries = snapshots.clone();
+            let answers = snapshots.clone();
+            let events = app.clone();
+            let updates = app.clone();
+            product.start(extension::HostContext {
+                snapshot: Arc::new(move || {
+                    let backend = snapshots.upgrade().ok_or("Application is stopping")?;
+                    let backend = backend.lock().unwrap_or_else(PoisonError::into_inner);
+                    backend
+                        .snapshot
+                        .as_ref()
+                        .map(|snapshot| snapshot.as_ref().clone())
+                        .ok_or("Application data is loading".into())
+                }),
+                query: Arc::new(move |method, params| {
+                    let backend = queries.upgrade().ok_or("Application is stopping")?;
+                    let mut backend = backend.lock().unwrap_or_else(PoisonError::into_inner);
+                    backend.runtime.local_query(method, params)
+                }),
+                answer: Arc::new(move |id, decision| {
+                    let backend = answers.upgrade().ok_or("Application is stopping")?;
+                    let mut backend = backend.lock().unwrap_or_else(PoisonError::into_inner);
+                    backend.runtime.request(
+                        "answer_request",
+                        serde_json::json!({"id":id,"decision":decision}),
+                    )
+                }),
+                publish: Arc::new(move |value| {
+                    use tauri::Emitter;
+                    let _ = events.emit("product:event", value);
+                }),
+                update: Arc::new(move |notice| coordinator::update_notice(&updates, notice)),
+            })?;
+        }
+        // Agent messages, over the product's senders when it has some.
+        let messages = messages::AgentMessages::start(
+            &app,
+            Arc::downgrade(&backend),
+            Arc::clone(&latest_snapshot),
+            extension.as_ref().and_then(|product| product.delivery()),
+            tools_directory.clone(),
+        )?;
+        let tools = Arc::new(tools::ToolsChannel::new(
+            app.clone(),
+            Arc::downgrade(&backend),
+            Arc::clone(&latest_snapshot),
+            Arc::clone(&messages),
+            tools_directory,
+        ));
+        backend.lock().unwrap_or_else(PoisonError::into_inner).tools = Some(tools);
+        // Before the first collection pass, so a Claude desktop question the
+        // app can answer never shows first as one it cannot: the product's own
+        // way into sessions, else Agent HUD's Claude Code plugin.
+        let replies = match extension
+            .as_ref()
+            .and_then(|product| product.session_replies())
+        {
+            Some(replies) => replies,
+            None => app.state::<claude_plugin::ClaudePlugin>().replies()?,
+        };
+        backend
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .runtime
+            .set_session_replies(Some(replies));
+        // Before the first collection pass too, so the first reads already
+        // reach the product's conversation store.
+        if let Some(sink) = extension
+            .as_ref()
+            .and_then(|product| product.conversation_sink())
+        {
+            backend
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .runtime
+                .set_conversation_sink(Some(sink));
+        }
+        let stopped = Arc::new(AtomicBool::new(false));
+        let worker_backend = Arc::clone(&backend);
+        let worker_stopped = Arc::clone(&stopped);
+        let worker_wake = Arc::clone(&wake);
+        let worker_collection = Arc::clone(&collection);
+        std::thread::Builder::new()
+            .name("agenthud-data".into())
+            .spawn(move || {
+                collector::run(
+                    app,
+                    worker_backend,
+                    worker_stopped,
+                    worker_wake,
+                    worker_collection,
+                )
+            })
+            .map_err(|error| error.to_string())?;
+        Ok(Self {
+            backend,
+            messages,
+            latest_snapshot,
+            stopped,
+            wake,
+            hooks,
+            hook_actions: Arc::new(Mutex::new(())),
+            extension,
+            share,
+            collection,
+        })
+    }
+
+    /// On exit: the collector, the product, the share, the hooks, agent
+    /// messages, the local tools and the account readers stop.
+    pub(crate) fn stop(&self) {
+        self.stopped.store(true, Ordering::Release);
+        if let Some(extension) = &self.extension {
+            extension.stop();
+        }
+        if let Some(share) = &self.share {
+            share.stop();
+        }
+        {
+            let _changed = self.wake.0.lock().unwrap_or_else(PoisonError::into_inner);
+            self.wake.1.notify_one();
+        }
+        // No Backend lock is held while hooks cancel connections
+        // and join their own IPC workers.
+        {
+            let _action = self
+                .hook_actions
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            self.hooks
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .stop();
+        }
+        self.messages.stop();
+        let backend = self.backend.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(tools) = &backend.tools {
+            tools.stop();
+        }
+        backend.runtime.stop_accounts();
+    }
+}
