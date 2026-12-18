@@ -29,11 +29,11 @@
 <label class="gsearch"><input id="search" type="search" aria-label="搜索手册内容" placeholder="搜问题、功能或快捷键"><kbd>/</kbd></label>
 <p id="hits" role="status"></p><div id="results" hidden></div>
 <nav id="toc" aria-label="手册目录"><a href="#install"><span>01</span> 安装与校验</a><a href="#chat"><span>02</span> 在浮窗里读写</a><a href="#answer"><span>03</span> 核对并发送</a><a href="#seen"><span>04</span> 原窗口已读同步</a><a href="#tree"><span>05</span> 展开父子会话</a><a href="#preview"><span>06</span> 并排预览文件</a><a href="#relay"><span>07</span> 协作与用量</a><a href="#privacy"><span>08</span> 连接与隐私</a><a href="#fix"><span>09</span> 常见问题与回退</a><a href="#compare"><span>10</span> 和上游版的区别</a></nav>
-<a class="gfile" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip">离线手册与视频 ↓</a>
+<a class="gfile" href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-Guide-0.6.14.58.zip">离线手册与视频 ↓</a>
 </aside>
 <div class="pages">
 <header class="guideintro">
-<div class="version"><i></i>Windows x64<span>·</span>0.6.14+54</div><h1>从第一条会话开始。</h1>
+<div class="version"><i></i>Windows x64<span>·</span>0.6.14+58</div><h1>从第一条会话开始。</h1>
 <p>先打开一个已有的 AI 会话，试着在屏幕边缘读一条回复。下面的图和视频使用示例数据，你可以按自己的节奏操作。</p>
 <div class="buttons"><a href="index.html#try" class="btn main">试答一道练习题</a><a href="index.html#film" class="btn ghost">看 50 秒宣传片</a></div>
 </header>
@@ -46,8 +46,8 @@
 </ol>
 <aside class="callout"><b>已有上游版时</b>安装器使用当前用户的 <code>%LOCALAPPDATA%\Agent HUD</code>。会关闭该目录内运行的 HUD，备份将被替换的程序和入口。请先保存草稿。便携版跳过安装注册，但仍会写入用户目录中的运行缓存和设置。</aside>
 <h3>确认文件下载完整</h3>
-<p>在下载目录打开 PowerShell，按下载的文件名修改下面的命令。将结果和同一版本的 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/SHA256SUMS.txt">SHA-256 清单</a> 逐字比对。不同就先别运行，回到<a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B54">发布页</a>重新下载。</p>
-<pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\Agent-HUD-Workbench-0.6.14.54-x64-setup.exe'</code></pre>
+<p>在下载目录打开 PowerShell，按下载的文件名修改下面的命令。将结果和同一版本的 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/SHA256SUMS.txt">SHA-256 清单</a> 逐字比对。不同就先别运行，回到<a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B58">发布页</a>重新下载。</p>
+<pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\Agent-HUD-Workbench-0.6.14.58-x64-setup.exe'</code></pre>
 <p>本次工作台与安装包未做发布者数字签名。哈希用于检查内容是否一致，无法单独证明发布者身份。WebView2 缺失时，安装版会尝试使用微软签名的联网引导程序。便携版可先安装<a href="https://developer.microsoft.com/microsoft-edge/webview2/">微软 WebView2 Evergreen Runtime</a>。</p>
 </article>
 <article id="chat" tabindex="-1" data-terms="置顶 项目 搜索 快捷键 窗口 锁定 追加 收起 草稿 发送 排队 Ctrl Enter"><small class="glabel">第 02 节</small><h2>在浮窗里读写</h2><p class="lead">例如，先请 AI 找两条徒步路线。等回复到了，在写行程表的窗口上方就能读到。</p>
@@ -79,12 +79,10 @@
 <p><a href="index.html#try">在网页练习区试试翻题、取消和核对失败</a>。使用 <code>hud_ask_user</code> 创建的工作台题卡走另一条请求通道，按同一个题号接收答案。<a href="#privacy">了解双端追问</a>。</p><details class="movie"><summary>10 秒演示 · 后台答题</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/answer.mp4" poster="media/answer.png" aria-label="后台答题演示，含鼠标位置和按键提示"></video><p>点选只会填好答案。按下「核对并发送」，工作台才会核对原题。没核对上，可以留着答案再试。</p></details></article>
 <article id="seen" tabindex="-1" data-terms="未读 红点 标记 手动 提醒 稍后 Claude Codex Antigravity"><small class="glabel">第 04 节</small><h2>原窗口已读同步</h2><p class="lead">早上已经在客户端看过预算结果，回到浮窗，不必再逐条点掉同一轮的自动提醒。</p>
 <figure class="portrait"><button type="button" class="zoom" title="放大图片" aria-label="放大图片，预算会话刚完成，列表和所属项目同时显示未读"><img src="media/seen.png" loading="lazy" alt="预算会话刚完成，列表和所属项目同时显示未读"></button><figcaption>预算会话刚完成，列表和所属项目同时显示未读　·　点图放大</figcaption></figure>
-<p>Codex 需要能匹配这一轮的已读记录。Antigravity 和 Claude Desktop 使用各自能提供的查看时间或标签页聚焦时间。记录不明确时保留原状态。原窗口只是被遮挡，不足以认定回复已读。</p>
-<ul><li>读到同一轮的证据后，工作台更新自动未读和对应的完成提醒。同步随刷新发生，可能稍有延迟。</li>
-<li>想晚点复核，点击信封手动标为未读。之后收到原窗口的已读信号，手动标记仍会保留。</li>
-<li>这是从原客户端到工作台的单向同步。在工作台点信封，不会改动原客户端的数据库。需要操作的题卡和审批仍留给你处理。</li></ul><details class="movie"><summary>10 秒演示 · 已读同步</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/seen.mp4" poster="media/seen.png" aria-label="已读同步演示，含鼠标位置和按键提示"></video><p>原客户端提供这一轮的已读记录后，自动提醒随之收起。想留到晚上处理，点信封手动标为未读。</p></details></article>
-<article id="tree" tabindex="-1" data-terms="子任务 子智能体 上一级 嵌套 分支 只读 父子会话树"><small class="glabel">第 05 节</small><h2>展开父子会话</h2><p class="lead">主会话在汇总反馈，某个子任务还在等待。展开它，看看负责哪部分、做到了哪一步。</p>
-<ol><li>在浮窗或浏览器总控制台，找到会话下的「3 个子会话」一类入口。数字是当前层能识别的直接子会话数量。</li><li>点箭头展开，再点下一级的箭头。每层按需读取，每页最多 16 条。展开不会把子会话重复计入主列表总数。</li>
+<p>本机 Codex 桌面端能提供明确的侧栏记录时，浮窗按蓝点显示已读和未读。信封、右键标记和查看未读会话会在后台提交回执。出现时钟表示回执已提交，正在等待 Codex 刷新。期间未读数仍按侧栏显示。</p>
+<ul><li>时钟表示还在等侧栏刷新，没有固定刷新时间。再点一次可反向标记。同步不会切换窗口或发消息。</li><li>项目标题里的信封可标记整个项目，6 秒内能撤销。撤销期满后逐条核对版本，跳过已变化的回复和缺少版本的 Codex 会话。同步失败时可在 Codex 中核对。</li><li>旧客户端、多身份或没有可靠侧栏数据时会沿用回执和本地标记。Antigravity 和 Claude Desktop 仍使用它们提供的查看时间等信息。手动提醒、题卡和审批独立保留。</li></ul><details class="movie"><summary>24 秒演示 · 项目与未读</summary><video controls playsinline preload="none" width="1920" height="1080" src="media/groups.mp4" poster="media/groups-cover.jpg" aria-label="三组演示会话的未读筛选与标记"><track label="简体中文" kind="captions" src="media/groups.zh.vtt" srclang="zh"></video></details><details class="movie"><summary>10 秒演示 · 已读同步</summary><video controls muted playsinline preload="none" width="1600" height="900" src="media/seen.mp4" poster="media/seen.png" aria-label="已读同步演示，含鼠标位置和按键提示"></video><p>原客户端提供这一轮的已读记录后，自动提醒随之收起。想留到晚上处理，点信封手动标为未读。</p></details></article>
+<article id="tree" tabindex="-1" data-terms="子任务 子智能体 上一级 嵌套 分支 只读 父子会话树"><small class="glabel">第 05 节</small><h2>展开父子会话</h2><figure><button type="button" class="zoom" title="放大图片" aria-label="放大新版项目分组图"><img src="media/groups.png" loading="lazy" alt="每个项目的会话连续排列，右侧分支数字可展开子会话"></button><figcaption>新版项目分组和行内分支　·　点图放大</figcaption></figure><p class="lead">主会话在汇总反馈，某个子任务还在等待。展开它，看看负责哪部分、做到了哪一步。</p>
+<ol><li>同一项目的会话紧贴在项目名下。行内的分支图标和数字表示直接子会话数，点开才展开明细。在浏览器总控制台，可用「3 个子会话」一类入口。</li><li>点箭头展开，再点下一级的箭头。每层按需读取，每页最多 16 条。展开不会把子会话重复计入主列表总数。</li>
 <li>点子会话读记录。它的输入区为只读，点上一级标题按层返回主会话后继续写。原来的父会话草稿会保留。</li></ol>
 <figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级"><img src="media/branches.png" loading="lazy" alt="浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级"></button><figcaption>浮窗中逐级展开两条路线的研究过程，右侧只读，底部可以返回上一级　·　点图放大</figcaption></figure>
 <figure><button type="button" class="zoom" title="放大图片" aria-label="放大图片，浏览器中查看「归类高频建议」，对话标题上方显示上一级"><img src="media/tree.png" loading="lazy" alt="浏览器中查看「归类高频建议」，对话标题上方显示上一级"></button><figcaption>浏览器中查看「归类高频建议」，对话标题上方显示上一级　·　点图放大</figcaption></figure>
@@ -141,17 +139,17 @@
 <p>便携版退出后换回之前保存的整套文件即可。不要混用不同版本的主程序、引擎和 MCP。用户数据与缓存可能保留。卸载工作台不会把用户手工选择的客户端接入设置全部重置。</p>
 <p><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a>时，请写出版本、客户端、原窗口是否仍在对应会话、操作顺序和提示文字。请遮盖真实会话、目录和账号信息。</p>
 </article>
-<article id="compare" tabindex="-1" data-terms="上游 官方 开源 版本 变化 社区版 比较"><small class="glabel">第 10 节</small><h2>和上游版的区别</h2><p class="lead">这是一条基于 Agent HUD v0.6.14 的 Windows 社区分支。下面以上游 v0.7.10 和相关开发提交为参照。</p>
+<article id="compare" tabindex="-1" data-terms="上游 官方 开源 版本 变化 社区版 比较"><small class="glabel">第 10 节</small><h2>和上游版的区别</h2><p class="lead">这是一条基于 Agent HUD v0.6.14 的 Windows 社区分支。下面以上游 v0.7.11 和相关开发提交为参照。</p>
 <ul>
 <li><b>沿用工作台的操作习惯</b>　浮窗分栏读写、项目置顶、会话调度、跨任务提醒与接力，以及已有 Codex 会话的后台答题。</li>
-<li><b>本次借鉴</b>　结合上游的<a href="https://github.com/jazzenchen/agent-hud-open/commit/4b0a1a29">已读判断</a>，补上工作台的手动未读保护。参考<a href="https://github.com/jazzenchen/agent-hud-open/releases/tag/v0.7.9">网页会话树和 HTML 预览</a>，在浮窗和总控制台加入逐级查看，在总控制台提供文件并排预览。</li>
+<li><b>这次更新</b>　官方 <a href="https://github.com/jazzenchen/agent-hud-open/releases/tag/v0.7.11">v0.7.11</a> 也会根据原客户端的已读证据减少重复提醒。工作台还支持按本地 Codex 的侧栏状态显示未读、从浮窗提交标记，以及在同一行展开分支。</li>
 <li><b>仍有区别</b>　上游有归档恢复、接管状态、更多附件和多币种费用能力。工作台有自己的数据边界和发布节奏。请按需要选版本。</li>
 </ul>
 <div class="readmore"><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">查看变更明细 ↗</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/TESTING.md">阅读验证报告 ↗</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/DEPLOY.md">自己部署文档 ↗</a></div></article>
 </div></main>
 <footer>
 <div class="wrap"><div class="footbrand"><a href="index.html" class="brand"><img src="media/mark.svg" width="29" height="29" alt="">Agent HUD<span>会话工作台</span></a>
-<div><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/SECURITY.md">隐私与安全</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">版本记录</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip">离线手册 ↓</a></div>
+<div><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues">反馈问题</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/SECURITY.md">隐私与安全</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/docs/CHANGES.md">版本记录</a><a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-Guide-0.6.14.58.zip">离线手册 ↓</a></div>
 </div>
 <p>基于 <a href="https://github.com/jazzenchen/agent-hud-open">Agent HUD</a> v0.6.14 的独立社区版本。由 <a href="https://github.com/Phoenix0qi">Phoenix0qi</a> 发布，遵循 <a href="https://github.com/Phoenix0qi/Agent-HUD-Workbench/blob/main/LICENSE">Apache-2.0</a>。与上游及所支持的客户端厂商无隶属关系。</p>
 </div></footer>

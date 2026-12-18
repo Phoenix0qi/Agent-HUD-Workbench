@@ -42,7 +42,7 @@ impl AgentHudCore {
             .get("parentId")
             .map(|v| v.as_str().ok_or("parentId must be a string"))
             .transpose()?;
-        let mut activity = activity::SessionActivity::new(&params)?;
+        let mut activity = activity::SessionActivity::new(&params, self.logs.len())?;
         let search = params
             .get("search")
             .map(|v| v.as_str().ok_or("search must be a string"))
@@ -385,9 +385,11 @@ impl AgentHudCore {
                 .borrow_mut()
                 .retain(|path, _| listed.contains(path.as_path()));
         }
-        let items = item_indices
+        let mut desktop_rows = Vec::new();
+        let mut items = item_indices
             .into_iter()
-            .map(|index| {
+            .enumerate()
+            .map(|(position, index)| {
                 let (row, state, _, hint) = &rows[index];
                 let mut value = match row {
                     Row::Extra(row) => {
@@ -396,6 +398,9 @@ impl AgentHudCore {
                         value
                     }
                     Row::Log(log) => {
+                        if clients.is_local_desktop(log) {
+                            desktop_rows.push(position);
+                        }
                         let mut value = presentation.session(
                             log,
                             children
@@ -431,6 +436,7 @@ impl AgentHudCore {
                 value
             })
             .collect::<Vec<_>>();
+        clients.attach_desktop_receipts(&mut items, &desktop_rows);
         let next = page.next_offset();
         let mut value = json!({"kind":"sessions","revision":self.sessions_revision,"generatedAt":Utc::now().to_rfc3339(),"items":items,"total":total,"stateCounts":activity.counts(),"projectActivity":activity.projects,"nextOffset":next,"sources":sources,"projects":projects,"projectLabels":project_labels,"projectCounts":project_counts,"projectSources":project_sources,"days":days});
         if let Some(entries) = catalog {

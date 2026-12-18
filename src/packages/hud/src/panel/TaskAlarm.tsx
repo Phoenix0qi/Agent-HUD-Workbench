@@ -9,7 +9,6 @@ import {
   quietChoices,
   type Alarm,
 } from "./task-reminders";
-import { replyHistory } from "./reply-history";
 import "./task-alarm.css";
 
 export function QuietChoice() {
@@ -43,10 +42,12 @@ export function AlarmButton({
   children,
   alarm,
   session,
+  onReview,
 }: {
   children: ReactNode;
   alarm?: Alarm;
   session: Session;
+  onReview: (created: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const t = useT();
@@ -62,13 +63,7 @@ export function AlarmButton({
       : t("Remind later");
   const done = () => {
     if (!alarm) return;
-    if (alarm.fired) {
-      const receipt = replyHistory
-        .read()
-        .find((r) => r.source === session.source && r.id === session.id);
-      if (receipt && !receipt.seen && receipt.at <= alarm.created)
-        replyHistory.mark(receipt);
-    }
+    if (alarm.fired) onReview(alarm.created);
     reminders.clear(alarm);
     setOpen(false);
   };

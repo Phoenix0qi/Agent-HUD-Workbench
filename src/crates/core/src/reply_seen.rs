@@ -43,6 +43,9 @@ pub(crate) struct ReplySeen {
     /// The answers for the sessions listed, by source and id, as last
     /// worked out.
     answers: HashMap<(String, String), bool>,
+    /// A manual mark can change twice between passes without changing
+    /// replySeen. Track its native revision even on an unfinished turn.
+    states: HashMap<String, (bool, String)>,
     /// Bumped when one of them changes.
     revision: u64,
 }
@@ -144,12 +147,30 @@ impl ReplySeen {
                 Some((key, self.of(row, claude)?))
             })
             .collect::<HashMap<_, _>>();
-        if answers == self.answers {
+        let states = threads
+            .into_iter()
+            .filter_map(|id| {
+                let receipt = self.receipt(&id)?;
+                Some((
+                    id,
+                    (receipt.first_unread.is_some(), receipt.revision.clone()?),
+                ))
+            })
+            .collect::<HashMap<_, _>>();
+        if answers == self.answers && states == self.states {
             return false;
         }
         self.answers = answers;
+        self.states = states;
         self.revision = self.revision.wrapping_add(1);
         true
+    }
+
+    fn receipt(&self, id: &str) -> Option<&Receipt> {
+        // Duplicate thread ids in different Codex homes must not clear a badge.
+        let mut candidates = self.codex.values().filter_map(|db| db.receipts.get(id));
+        let receipt = candidates.next()?;
+        candidates.next().is_none().then_some(receipt)
     }
 
     /// Whether the person has seen the latest reply of the session `row`
@@ -159,16 +180,7 @@ impl ReplySeen {
         let ended = facts["endedAt"].as_str().and_then(date_ms)?;
         let id = row["id"].as_str()?;
         match row["source"].as_str()? {
-            "codex" => {
-                let turn = facts["turnId"].as_str()?;
-                // Duplicate thread ids in different Codex homes must not clear a badge.
-                let mut candidates = self.codex.values().filter_map(|db| db.receipts.get(id));
-                let receipt = candidates.next()?;
-                if candidates.next().is_some() {
-                    return None;
-                }
-                receipt.seen(turn)
-            }
+            "codex" => self.receipt(id)?.seen(facts["turnId"].as_str()?),
             "antigravity" => Some(self.antigravity.get(id)?.at? >= ended),
             "claude" => Some(*claude.get(id)? >= ended),
             _ => None,
@@ -199,6 +211,14 @@ impl AgentHudCore {
     pub(crate) fn mark_replies_seen(&self, sessions: &mut [Value]) {
         let claude = &self.claude_desktop.index.focused;
         for row in sessions {
+            if row["source"] == "codex" {
+                if let Some((unread, revision)) = row["id"]
+                    .as_str()
+                    .and_then(|id| self.reply_seen.states.get(id))
+                {
+                    row["codexReadState"] = json!({"unread":unread, "revision":revision});
+                }
+            }
             if let Some(seen) = self.reply_seen.of(row, claude) {
                 row["replySeen"] = json!(seen);
             }

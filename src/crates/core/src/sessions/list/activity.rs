@@ -20,7 +20,7 @@ pub(super) struct Counts {
 }
 
 impl<'a> SessionActivity<'a> {
-    pub(super) fn new(params: &'a Value) -> Result<Self, String> {
+    pub(super) fn new(params: &'a Value, indexed: usize) -> Result<Self, String> {
         let filter = params
             .get("state")
             .map(|v| match v.as_str() {
@@ -32,7 +32,8 @@ impl<'a> SessionActivity<'a> {
             .get("unreadSessions")
             .map(|v| {
                 let rows = v.as_array().ok_or("unreadSessions must be an array")?;
-                if rows.len() > 512 {
+                // Desktop dots are independent of the bounded HUD history.
+                if rows.len() > 512 + indexed {
                     return Err("too many unreadSessions");
                 }
                 rows.iter()

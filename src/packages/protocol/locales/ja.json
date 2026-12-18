@@ -1,4 +1,11 @@
 {
+  "Waiting for Codex to refresh": "Codex の更新待ち",
+  "Couldn’t sync with Codex.": "Codex と同期できませんでした。",
+  "Marked in HUD. Couldn’t sync with Codex.": "HUD にマークしました。Codex と同期できませんでした。",
+  "Open question and send": "元の質問を開いて送信",
+  "Opening and checking…": "開いて確認中…",
+  "Opening the original question. Nothing sent yet.": "元の質問を開いて確認しています。まだ送信していません。",
+  "If Codex is on another page, open the question to send. Otherwise, verify in the background.": "Codex に別のページが表示されている場合は、元の質問を開いて送信してください。それ以外はバックグラウンドで確認できます。",
   "Which view would you choose for a weekly plan?": "Which view would you choose for a weekly plan?",
   "Practice question. Your answer stays in this local demo.": "Practice question. Your answer stays in this local demo.",
   "Calendar view": "Calendar view",

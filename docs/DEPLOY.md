@@ -17,7 +17,7 @@
 若用 Git，检出此版本后再装依赖。若使用发布附件里的源码 ZIP，完整解压并从包含 Cargo.toml 的目录开始。
 
 ```powershell
-git clone --branch 'v0.6.14+54' --depth 1 https://github.com/Phoenix0qi/Agent-HUD-Workbench.git
+git clone --branch 'v0.6.14+58' --depth 1 https://github.com/Phoenix0qi/Agent-HUD-Workbench.git
 Set-Location -LiteralPath .\Agent-HUD-Workbench
 pnpm.cmd install --frozen-lockfile
 pnpm.cmd run check
@@ -28,7 +28,7 @@ cargo clippy --workspace --tests --locked -- -D warnings
 确认各命令成功，再按本机情况修改路径。输出目录必须全新，避免混入旧构建。正式发布时建议使用不包含个人姓名的源码、Cargo 缓存和编译目录，并对 Rust 路径使用 `--remap-path-prefix`。打包脚本会为主构建设置 `/PDBALTPATH:%_PDB%`。还需对最终产物做路径和敏感信息检查。
 
 ```powershell
-$out = 'D:\Build\Workbench-54-out'
+$out = 'D:\Build\Workbench-58-out'
 $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
 $webview = 'D:\Build\MicrosoftEdgeWebview2Setup.exe'
 Get-AuthenticodeSignature -LiteralPath $webview | Format-List Status,SignerCertificate
@@ -39,7 +39,7 @@ Get-Content -LiteralPath (Join-Path $out 'release\SHA256SUMS.txt')
 [构建脚本](../src/tooling/windows-workbench/Build-Release.ps1) 选择 `tauri.session-chat.conf.json`，生成主程序、引擎和 MCP。已有同版本且经过校验的中间产物时，可给脚本增加 `-FromPackage 'D:\Build\prior-stage\package'`。该目录必须有三个程序和对应的 SHA256SUMS.txt。脚本逐个校验后再打包。使用缓存前须确认缓存与当前提交一致。
 
 - `package` 是待测程序目录，包含授权说明和校验表。便携 ZIP 中的顶层目录为 `Agent HUD`。
-- `release` 中有安装 EXE、内含同一 EXE 的 ZIP、便携启动程序、完整便携 ZIP 和四项校验值。版本号 `0.6.14+54` 在附件名中写作 `0.6.14.54`。
+- `release` 中有安装 EXE、内含同一 EXE 的 ZIP、便携启动程序、完整便携 ZIP 和四项校验值。版本号 `0.6.14+58` 在附件名中写作 `0.6.14.58`。
 - 这批 Windows 程序未签名。Microsoft 的签名只属于 WebView2 引导程序。若自行签名，应在生成依赖它们的归档前签名，重算校验值并复测最终下载包。
 
 运行隔离安装测试时指定新目录。脚本会在测试目录里模拟安装、升级、故障恢复和卸载。
@@ -51,9 +51,9 @@ $setup = (Get-ChildItem -LiteralPath "$out\release" -Filter '*-setup.exe').FullN
 
 ## 发布下载页
 
-1. 在 [版本配置](../src/apps/desktop/src-tauri/tauri.session-chat.conf.json) 确认产品版本。同步 README、两页 HTML、媒体和文档链接。标签中保留加号，下载 URL 可写成 `v0.6.14%2B54`。更换仓库时还要替换组织名、仓库名及站点入口。
-2. 从已审查的提交创建同版本 Git 标签。新建 GitHub Release 草稿，选中标签。把四个包、完整源码 ZIP、离线手册 ZIP 和 1080p60 短片放进单独的发布目录。源码可用 `git archive --format=zip --prefix=Agent-HUD-Workbench/ -o ..\source.zip HEAD` 生成，上传前按页面链接命名。离线手册包含 docs 下的 index.html、Guide.html、site.css、site.js 和整个 media 目录，完整解压使用。
-3. 在这个目录内为七个附件重新生成 SHA256SUMS.txt。确认目录没有日志、个人数据、开发机配置、签名密钥或缓存。上传全部八个附件，核对文件名、大小和摘要后发布。
+1. 在 [版本配置](../src/apps/desktop/src-tauri/tauri.session-chat.conf.json) 确认产品版本。同步 README、两页 HTML、媒体和文档链接。标签中保留加号，下载 URL 可写成 `v0.6.14%2B58`。更换仓库时还要替换组织名、仓库名及站点入口。
+2. 从已审查的提交创建同版本 Git 标签。新建 GitHub Release 草稿，选中标签。把四个包、完整源码 ZIP、离线手册 ZIP、1080p60 介绍片、横竖版演示视频和图文素材包放进单独的发布目录。源码可用 `git archive --format=zip --prefix=Agent-HUD-Workbench/ -o ..\source.zip HEAD` 生成，上传前按页面链接命名。离线手册包含 docs 下的 index.html、Guide.html、site.css、site.js 和整个 media 目录，完整解压使用。
+3. 在这个目录内为十个附件重新生成 SHA256SUMS.txt。确认目录没有日志、个人数据、开发机配置、签名密钥或缓存。上传全部十一个附件，核对文件名、大小和摘要后发布。
 
 ```powershell
 $items = Get-ChildItem -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name

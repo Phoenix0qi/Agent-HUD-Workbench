@@ -15,6 +15,8 @@ mod controls;
 mod action;
 use action::Phase;
 const UNAVAILABLE: &str = "后台无法核对原题，未发送。请确认题目仍在等待回答，再从浮窗重试。";
+const NO_WINDOW: &str = "未检测到可访问的 Codex 窗口。答案未发送，草稿已保留。";
+const NO_FORM: &str = "Codex 未显示匹配的原题。未发送，草稿已保留。可点「打开原题并发送」。";
 type Result<T> = std::result::Result<T, String>;
 
 struct Question<'a> {
@@ -71,12 +73,21 @@ impl<'a> Question<'a> {
 }
 
 pub(super) fn available(view: &Value) -> bool {
-    check(view).is_ok()
+    matches!(check(view, false), Ok(true))
 }
 
-pub(super) fn check(view: &Value) -> Result<()> {
+// Only a just-opened session can still be loading. An ambiguous match
+// is a hard failure, even if a later scan might see fewer windows.
+pub(super) fn check(view: &Value, after_open: bool) -> Result<bool> {
     let question = Question::from_view(view).ok_or(UNAVAILABLE)?;
-    with_card(&question, |_, _| Ok(()))
+    match with_card(&question, |_, _| Ok(true)) {
+        Err(reason)
+            if after_open && matches!(reason.as_str(), NO_FORM | NO_WINDOW | UNAVAILABLE) =>
+        {
+            Ok(false)
+        }
+        result => result,
+    }
 }
 
 pub(super) fn answer(
@@ -223,7 +234,7 @@ fn with_card<T>(
         let mut cards = Vec::new();
         let windows = codex_windows::windows();
         if windows.is_empty() {
-            return Err("未检测到可访问的 Codex 窗口。答案未发送，草稿已保留。".into());
+            return Err(NO_WINDOW.into());
         }
         for hwnd in windows {
             if let Ok(window) = ui.ElementFromHandle(hwnd) {
@@ -240,7 +251,7 @@ fn with_card<T>(
             }
         }
         if cards.is_empty() {
-            return Err("未找到与题目和选项一致的 Codex 表单。未发送，答案已保留。可点「回到原窗口」查看原题后重试。".into());
+            return Err(NO_FORM.into());
         }
         if cards.len() != 1 {
             return Err("发现多个相同的原题，未发送。请到对应会话中确认。".into());

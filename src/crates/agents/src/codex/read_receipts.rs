@@ -9,13 +9,19 @@
 //! sets a turn, or `''` for unread from the start. Turn ids are UUIDv7,
 //! which sort by when they were made.
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
-use std::{collections::HashMap, path::Path, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    path::Path,
+    time::Duration,
+};
 
 /// One thread's receipt.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Receipt {
     pub first_unread: Option<String>,
     pub last_published: Option<String>,
+    /// Opaque compare-and-set token, also returned by thread/read.
+    pub revision: Option<String>,
 }
 
 impl Receipt {
@@ -64,22 +70,74 @@ pub fn read(home: &Path, threads: &[&str]) -> Option<HashMap<String, Receipt>> {
     if has.is_none() {
         return Some(HashMap::new());
     }
-    let sql = "SELECT first_unread_turn, last_published_turn FROM thread_read_receipts WHERE thread_id=?1";
+    // One consistent read for the whole page, including histories beyond the
+    // snapshot. A single JSON parameter keeps large pages under SQLite's limit.
+    let sql = "SELECT * FROM thread_read_receipts
+               WHERE thread_id IN (SELECT value FROM json_each(?1))";
     let mut query = db.prepare(sql).ok()?;
+    let revision = query.column_index("revision").ok();
+    let mut rows = query.query([serde_json::to_string(threads).ok()?]).ok()?;
     let mut receipts = HashMap::new();
-    for thread in threads {
-        let row = query.query_row([thread], |row| {
-            Ok(Receipt {
-                first_unread: row.get(0)?,
-                last_published: row.get(1)?,
-            })
-        });
-        match row.optional().ok()? {
-            Some(receipt) => receipts.insert((*thread).to_owned(), receipt),
-            None => continue,
-        };
+    while let Some(row) = rows.next().ok()? {
+        receipts.insert(
+            row.get("thread_id").ok()?,
+            Receipt {
+                first_unread: row.get("first_unread_turn").ok()?,
+                last_published: row.get("last_published_turn").ok()?,
+                revision: revision
+                    .and_then(|i| row.get::<_, String>(i).ok())
+                    .filter(|r| !r.trim().is_empty()),
+            },
+        );
     }
     Some(receipts)
+}
+
+/// The dots Desktop actually displays are saved independently of turn receipts.
+/// No current identity is available to the HUD, so never combine identities or
+/// execution hosts. An explicit empty array is different from unknown state.
+pub fn desktop_unread(home: &Path) -> Option<HashSet<String>> {
+    let db = Connection::open_with_flags(
+        home.join(".codex-global-state.sqlite"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .ok()?;
+    db.busy_timeout(Duration::ZERO).ok()?;
+    let mut query = db
+        .prepare(
+            "SELECT value FROM settings WHERE scope='global'
+         AND key='electron-thread-read-state-v1' LIMIT 2",
+        )
+        .ok()?;
+    let mut rows = query.query([]).ok()?;
+    let bytes = rows.next().ok()??.get_ref(0).ok()?.as_bytes().ok()?;
+    if bytes.len() > 8 * 1024 * 1024 {
+        return None;
+    }
+    let data: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    if rows.next().ok()?.is_some() || data["version"] != 1 {
+        return None;
+    }
+    let identities = data["unreadByIdentity"].as_object()?;
+    if identities.len() != 1 {
+        return None;
+    }
+    let (identity, hosts) = identities.iter().next()?;
+    if identity.trim().is_empty() {
+        return None;
+    }
+    let mut local = hosts
+        .as_object()?
+        .iter()
+        .filter_map(|(host, ids)| Some((host.strip_prefix("local:")?, ids)));
+    let (key, ids) = local.next()?;
+    if local.next().is_some() || key.len() != 64 || !key.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    ids.as_array()?
+        .iter()
+        .map(|id| turn_id(id.as_str()?))
+        .collect()
 }
 
 #[cfg(test)]

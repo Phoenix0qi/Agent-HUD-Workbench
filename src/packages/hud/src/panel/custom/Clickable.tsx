@@ -7,7 +7,8 @@ import {
 import { HUD_METRICS } from "../../model";
 import { usePanelServices } from "../../PanelContext";
 import { useListedSessions } from "../listed-sessions";
-import { replyHistory } from "../reply-history";
+import { replyHistory, reviewUnread } from "../reply-history";
+import { showReadSyncFailure } from "../ProjectRead";
 import { toggleInlineSession } from "../inline-session-state";
 import { nextOption, valueOf, type Scope } from "./custom-data";
 import { DrawingContext, type Node } from "./drawing";
@@ -42,12 +43,23 @@ export function useClick(node: Node, scope: Scope) {
           );
         if (
           session &&
+          drawing.active &&
+          !services?.pictureProjectKey &&
           drawing.snapshot.mode === "live" &&
           ((click.open === "session" && services?.chat) ||
             listed ||
             services?.selectSession)
-        )
-          replyHistory.setSeen(session, true);
+        ) {
+          const receipt = replyHistory
+            .read()
+            .find((r) => r.source === session.source && r.id === session.id);
+          const manual = replyHistory.manualActions(
+            drawing.snapshot,
+            services?.chat?.setCodexReadState,
+            () => showReadSyncFailure(!!drawing.snapshot.codexDesktopIds),
+          );
+          void reviewUnread(manual, session, receipt);
+        }
         if (click.open === "session" && services?.chat && session)
           return toggleInlineSession(session);
         if (listed)

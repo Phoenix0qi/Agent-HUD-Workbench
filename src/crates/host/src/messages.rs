@@ -45,6 +45,7 @@ struct Own {
 
 pub(crate) struct AgentMessages {
     messaging: Mutex<Messaging>,
+    read_state_client: StartConfig,
     chat: UserChat,
     conversations: Option<Arc<dyn Turns>>,
     own: Option<Arc<Own>>,
@@ -54,6 +55,19 @@ pub(crate) struct AgentMessages {
 }
 
 impl AgentMessages {
+    /// Use the same Codex home as messaging, without holding a chat lock
+    /// while the local app-server handles the receipt.
+    pub(crate) fn set_codex_read_state(
+        &self,
+        id: &str,
+        read: bool,
+        expected: Option<&str>,
+    ) -> Result<Value, String> {
+        self.read_state_client
+            .set_codex_read_state(id, read, expected)
+            .map_err(|error| error.to_string())
+    }
+
     /// Agent messages over the product's senders, else the host's own in
     /// `data` (the app's data folder; the demo's own folder in the demo).
     pub(crate) fn start(
@@ -72,6 +86,7 @@ impl AgentMessages {
             applications: delivery.starts.codex_applications(),
             codex_command: delivery.starts.codex_executable.is_some(),
         };
+        let read_state_client = delivery.starts.clone();
         let starts = SessionStarts::new(delivery.starts, delivery.start_receipts)
             .map_err(|error| error.to_string())?
             .with_deepseek_channel(delivery.clients.deepseek_channel());
@@ -85,6 +100,7 @@ impl AgentMessages {
             Arc::new(move |flight| activity::publish(&flights, "hud:flight", &flight)),
         );
         let owner = Arc::new(Self {
+            read_state_client,
             chat: messaging.user_chat(),
             messaging: Mutex::new(messaging),
             conversations: delivery.conversations,

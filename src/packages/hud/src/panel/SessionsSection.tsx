@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { SessionTree } from "./SessionTree";
 import { sessionStatus } from "@agent-hud/ui/lib/session-status";
 import { ProjectReadNotice } from "./ProjectRead";
@@ -93,7 +92,7 @@ export function SourceSessions({
     pins,
     filtering,
   );
-  const read = useSessionRead(managed && active, viewportKey);
+  const read = useSessionRead(managed && active, viewportKey, snapshot);
   const showDetails = (session?: Session) => {
     if (session) read.markRead(session);
     if (listed)
@@ -130,74 +129,59 @@ export function SourceSessions({
       language,
     );
     return (
-      <Fragment key={JSON.stringify([session.source, session.id])}>
-        <div
-          className="hud-session-row"
-          data-pin-project={projectKey}
-          data-located={isLocated(find.locate, session) || undefined}
-          data-outcome={outcome || undefined}
-          {...read.rowProps(session)}
-          data-state={session.state}
+      <div
+        key={JSON.stringify([session.source, session.id])}
+        className="hud-session-row"
+        data-pin-project={projectKey}
+        data-located={isLocated(find.locate, session) || undefined}
+        data-outcome={outcome || undefined}
+        {...read.rowProps(session)}
+        data-state={session.state}
+      >
+        <button
+          type="button"
+          className="hud-session-item"
+          aria-haspopup={managed && active ? "menu" : undefined}
+          data-state={session.state ?? "unverified"}
+          disabled={!chat && !listed && !onStats && !services?.selectSession}
+          aria-pressed={
+            chat
+              ? selected?.kind === "session" &&
+                selected.id === session.id &&
+                selected.source === session.source
+              : undefined
+          }
+          title={full}
+          onClick={(e) => click(e, session)}
+          onDoubleClick={chat ? () => showDetails(session) : undefined}
         >
-          <button
-            type="button"
-            className="hud-session-item"
-            aria-haspopup={managed && active ? "menu" : undefined}
-            data-state={session.state ?? "unverified"}
-            disabled={!chat && !listed && !onStats && !services?.selectSession}
-            aria-pressed={
-              chat
-                ? selected?.kind === "session" &&
-                  selected.id === session.id &&
-                  selected.source === session.source
-                : undefined
-            }
-            title={full}
-            onClick={(e) => click(e, session)}
-            onDoubleClick={chat ? () => showDetails(session) : undefined}
-          >
-            <Logo source={session.source} size={16} light={light} />
-            <span className="hud-session-copy">
-              {project && (
-                <small className="hud-session-project-label">{project}</small>
-              )}
-              <span className="hud-session-line">
-                {chat && <DraftMark session={session} />}
-                <span className="hud-session-title">
-                  {highlightMatch(title, search)}
-                </span>
+          <Logo source={session.source} size={16} light={light} />
+          <span className="hud-session-copy">
+            {project && (
+              <small className="hud-session-project-label">{project}</small>
+            )}
+            <span className="hud-session-line">
+              {chat && <DraftMark session={session} />}
+              <span className="hud-session-title">
+                {highlightMatch(title, search)}
               </span>
-              {session.titleHint && (
-                <small className="hud-session-hint">
-                  {highlightMatch(session.titleHint, search)}
-                </small>
-              )}
             </span>
-            <SessionStatus
-              status={status}
-              session={session}
-              unread={read.unread(session)}
-            />
-            <span className="hud-session-measure">
-              {time}
-              {managed && <SessionTokens session={session} />}
-            </span>
-          </button>
-          {chat && !board && read.toggle(session, title)}
-          {chat && <LocalPinButton session={session} />}
-          {chat && <PinButton session={session} pins={pins} />}
-          {chat && (listed || services?.selectSession || onStats) && (
-            <button
-              type="button"
-              className="hud-session-details"
-              title={t("Show session details")}
-              aria-label={t("Show session details") + " · " + title}
-              onClick={() => showDetails(session)}
-            >
-              <ArrowUpRight size={15} aria-hidden />
-            </button>
-          )}
-        </div>
+            {session.titleHint && (
+              <small className="hud-session-hint">
+                {highlightMatch(session.titleHint, search)}
+              </small>
+            )}
+          </span>
+          <SessionStatus
+            status={status}
+            session={session}
+            unread={read.unread(session)}
+          />
+          <span className="hud-session-measure">
+            {time}
+            {managed && <SessionTokens session={session} />}
+          </span>
+        </button>
         {!!session.childCount && !pictureKey && !board && (
           <SessionTree
             path={[session]}
@@ -206,7 +190,21 @@ export function SourceSessions({
             onDetails={chat ? undefined : showDetails}
           />
         )}
-      </Fragment>
+        {chat && !board && read.toggle(session, title)}
+        {chat && <LocalPinButton session={session} />}
+        {chat && <PinButton session={session} pins={pins} />}
+        {chat && (listed || services?.selectSession || onStats) && (
+          <button
+            type="button"
+            className="hud-session-details"
+            title={t("Show session details")}
+            aria-label={t("Show session details") + " · " + title}
+            onClick={() => showDetails(session)}
+          >
+            <ArrowUpRight size={15} aria-hidden />
+          </button>
+        )}
+      </div>
     );
   };
   const groups = (loaded: Session[], partial: boolean) => (
@@ -224,6 +222,7 @@ export function SourceSessions({
       {board && loaded.length ? (
         <DispatchList
           board={board}
+          manual={read.manual}
           row={row}
           labels={query.data?.projectLabels}
         />
@@ -234,7 +233,7 @@ export function SourceSessions({
           catalog={query.data?.projectCatalog}
           activity={managed ? query.data?.projectActivity : undefined}
           projectSources={query.data?.projectSources}
-          {...{ Logo, light }}
+          {...{ Logo, light, snapshot }}
           labels={query.data?.projectLabels}
           {...{
             pins,
@@ -276,8 +275,8 @@ export function SourceSessions({
       }}
     >
       <SessionToolbar
-        board={board}
-        managed={managed}
+        {...{ board, managed }}
+        onRead={read.markRead}
         onFoldAll={
           rows.length && find.draft === find.search ? foldAll : undefined
         }

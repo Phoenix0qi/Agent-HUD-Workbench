@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-pub(super) fn check(_: &Value) -> Result<(), String> {
+pub(super) fn check(_: &Value, _: bool) -> Result<bool, String> {
     Err("Codex question controls are unavailable".into())
 }
 

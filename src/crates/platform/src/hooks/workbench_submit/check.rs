@@ -1,7 +1,12 @@
 //! A click asks for a fresh, read-only check of this one card. It never
 //! carries an answer and never sends. A late check after Cancel is harmless.
+use super::super::workbench_question_input;
 use super::{Bridge, Requests, Target, Value};
-use std::{sync::PoisonError, thread, time::Duration};
+use std::{
+    sync::PoisonError,
+    thread,
+    time::{Duration, Instant},
+};
 
 pub struct QuestionCheck {
     bridge: Bridge,
@@ -58,11 +63,17 @@ impl QuestionCheck {
         Ok(target)
     }
 
-    pub fn verify(self) -> Result<Value, String> {
-        self.run(super::super::workbench_question_input::check)
+    pub fn verify(self, after_open: bool) -> Result<Value, String> {
+        self.run(after_open, |view| {
+            workbench_question_input::check(view, after_open)
+        })
     }
 
-    pub(super) fn run(self, probe: impl Fn(&Value) -> Result<(), String>) -> Result<Value, String> {
+    pub(super) fn run(
+        self,
+        after_open: bool,
+        probe: impl Fn(&Value) -> Result<bool, String>,
+    ) -> Result<Value, String> {
         let original = self.current(None)?;
         let mut cursor = super::Rollout::default();
         if !original.still_pending(&mut cursor) {
@@ -73,24 +84,43 @@ impl QuestionCheck {
         // A read-only background check can finish between painting the card
         // and this click. Reuse that brief positive for this exact target.
         // Submission always looks up the live form again before mutating it.
-        let fresh = {
+        let fresh = !after_open && {
             let s = self.bridge.0.lock().unwrap_or_else(PoisonError::into_inner);
             s.ready.contains(&self.id)
                 && s.last_scan
                     .is_some_and(|at| at.elapsed() < Duration::from_millis(1100))
         };
-        let mut result = if fresh { Ok(()) } else { probe(&original.view) };
-        for delay in [65, 140] {
-            if result.is_ok() {
+        // A deep link may be accepted well before Desktop mounts its form.
+        // Never reuse a pre-navigation scan. Only wait longer for controls
+        // that may still be loading, never for an ambiguous or stale ticket.
+        let started = Instant::now();
+        let delays: &[u64] = if after_open {
+            &[80, 140, 240, 360, 480, 600, 750, 900, 1000]
+        } else {
+            &[65, 140]
+        };
+        let mut result = if fresh {
+            Ok(true)
+        } else {
+            probe(&original.view)
+        };
+        for &delay in delays {
+            let pause = Duration::from_millis(delay);
+            if matches!(result, Ok(true))
+                || (after_open
+                    && (result.is_err() || started.elapsed() + pause >= Duration::from_secs(5)))
+            {
                 break;
             }
-            thread::sleep(Duration::from_millis(delay));
-            if self.current(None)? != original {
+            thread::sleep(pause);
+            if self.current(None)? != original || !original.still_pending(&mut cursor) {
                 return Err("原题已更换，未发送。".into());
             }
             result = probe(&original.view);
         }
-        result?;
+        if !result? {
+            return Err("仍无法核对原题，未发送。草稿已保留，请在 Codex 查看原题。".into());
+        }
         if !original.still_pending(&mut cursor) {
             return Err("原题已关闭，未发送。".into());
         }

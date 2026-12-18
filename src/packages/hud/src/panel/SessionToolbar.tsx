@@ -13,7 +13,7 @@ import {
   SquarePen,
   X,
 } from "lucide-react";
-import type { SessionsResponse } from "@agent-hud/protocol";
+import type { Session, SessionsResponse } from "@agent-hud/protocol";
 import { useT } from "@agent-hud/ui/format-context";
 import { openNewInlineSession } from "./inline-session-state";
 import {
@@ -37,6 +37,7 @@ export function SessionToolbar({
   showDetails,
   canOpen,
   board,
+  onRead,
   onFoldAll,
 }: {
   chat: boolean;
@@ -48,6 +49,7 @@ export function SessionToolbar({
   showDetails: () => void;
   canOpen: boolean;
   board?: (Dispatch & { loading: boolean }) | null;
+  onRead: (session: Session) => void;
   onFoldAll?: (collapsed: boolean) => void;
 }) {
   const t = useT();
@@ -190,6 +192,7 @@ export function SessionToolbar({
             </button>
             <SessionListActions
               board={board}
+              onRead={onRead}
               busy={!!board?.loading || error || find.search !== find.draft}
               onFoldAll={onFoldAll}
             />

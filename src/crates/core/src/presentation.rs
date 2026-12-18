@@ -216,6 +216,9 @@ impl Presentation<'_> {
         let mut session = log.live_session(self.now, child);
         self.session_projects.apply(&mut session);
         self.session_projects.apply_turn(&mut session, &log.live);
+        if let Some(unread) = self.session_projects.desktop_unread(log) {
+            session["codexDesktopUnread"] = json!(unread);
+        }
         self.overlay(
             &mut session,
             log.updated_at,

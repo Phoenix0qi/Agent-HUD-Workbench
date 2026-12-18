@@ -10,10 +10,18 @@ use tauri::Manager;
 #[derive(Deserialize)]
 #[serde(tag = "method", rename_all = "camelCase")]
 pub(crate) enum ChatRequest {
+    SetCodexReadState {
+        id: String,
+        read: bool,
+        #[serde(default, rename = "expectedRevision")]
+        expected_revision: Option<String>,
+    },
     VerifyQuestion {
         id: String,
         session: String,
         key: String,
+        #[serde(default, rename = "afterOpen")]
+        after_open: bool,
     },
     Targets {
         id: Option<String>,
@@ -58,14 +66,22 @@ pub(crate) async fn hud_session_chat(
         }
         let service = window.state::<Service>();
         match request {
-            ChatRequest::VerifyQuestion { id, session, key } => {
+            ChatRequest::SetCodexReadState { id, read, expected_revision } => {
+                if window.state::<AppState>().demo || !window.is_visible().map_err(|err| err.to_string())? {
+                    return Err("Updating Codex read state requires a live window.".into());
+                }
+                let result = service.messages()?.set_codex_read_state(&id, read, expected_revision.as_deref());
+                service.request_pass();
+                result
+            }
+            ChatRequest::VerifyQuestion { id, session, key, after_open } => {
                 if window.state::<AppState>().demo || window.label() == "statistics"
                     || !window.is_visible().map_err(|err|err.to_string())? {
                     return Err("核对原题需要打开实时浮窗。".into());
                 }
                 let check = service.hooks.lock().unwrap_or_else(PoisonError::into_inner)
                     .prepare_question_check(id, session, key)?;
-                check.verify()
+                check.verify(after_open)
             }
             ChatRequest::Read { id, client, cursor, before, include_progress } => {
                 let mut backend = service
@@ -154,6 +170,32 @@ pub(crate) async fn hud_session_chat(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_explicit_read_mark_carries_the_version_from_the_clicked_row() {
+        let mut value = json!({"method":"setCodexReadState","id":"thread","expectedRevision":"v1"});
+        assert!(serde_json::from_value::<ChatRequest>(value.clone()).is_err());
+        value["read"] = json!(false);
+        assert!(matches!(serde_json::from_value::<ChatRequest>(value),
+            Ok(ChatRequest::SetCodexReadState { id, read:false, expected_revision:Some(rev) }) if id=="thread" && rev=="v1"));
+    }
+
+    #[test]
+    fn waiting_for_a_deep_link_requires_an_explicit_choice() {
+        let mut value =
+            json!({"method":"verifyQuestion","id":"ticket","session":"thread","key":"page"});
+        for flag in [None, Some(false), Some(true)] {
+            if let Some(after) = flag {
+                value["afterOpen"] = after.into();
+            }
+            let ChatRequest::VerifyQuestion { after_open, .. } =
+                serde_json::from_value(value.clone()).unwrap()
+            else {
+                panic!()
+            };
+            assert_eq!(after_open, flag.unwrap_or_default());
+        }
+    }
 
     #[test]
     fn only_an_explicit_queue_choice_forces_next_turn() {

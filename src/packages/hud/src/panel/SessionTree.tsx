@@ -30,21 +30,26 @@ export function SessionTree(props: Props) {
   const root = props.path.length === 1;
   if (!item.childCount || props.path.length > 32) return null;
   return (
-    <div className={root ? "hud-session-tree" : "hud-subtree"}>
+    <div
+      className={root ? "hud-session-tree" : "hud-subtree"}
+      onContextMenu={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
         className="hud-branches"
         title={label + " · " + item.title}
+        aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
+        {root && <GitBranch size={13} aria-hidden />}
+        {root ? item.childCount : label}
         {open ? (
           <ChevronDown size={13} aria-hidden />
         ) : (
           <ChevronRight size={13} aria-hidden />
         )}
-        {root && <GitBranch size={12} aria-hidden />}
-        {label}
       </button>
       {open && <Children {...props} />}
     </div>

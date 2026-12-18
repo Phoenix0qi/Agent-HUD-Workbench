@@ -59,15 +59,15 @@ fn explicit_submission_waits_for_exact_receipt_and_refuses_duplicate_prompts() {
             requests.clone(),
         )
     };
-    assert!(check("other").run(|_| panic!("wrong key")).is_err());
+    assert!(check("other").run(false, |_| panic!("wrong key")).is_err());
     let attempts = std::cell::Cell::new(0);
     let verified = check(&key)
-        .run(|_| {
+        .run(false, |_| {
             attempts.set(attempts.get() + 1);
             if attempts.get() == 1 {
                 Err("not painted".into())
             } else {
-                Ok(())
+                Ok(true)
             }
         })
         .unwrap();
@@ -75,6 +75,28 @@ fn explicit_submission_waits_for_exact_receipt_and_refuses_duplicate_prompts() {
     assert_eq!(verified["answersQuestion"], true);
     assert!(requests.deliveries(super::super::now_ms()).is_empty());
     assert_eq!(attempts.get(), 2);
+    // Opening a thread returns before the original form has mounted. A
+    // recent positive scan from the previous page cannot authorize a send.
+    bridge.0.lock().unwrap().last_scan = Some(Instant::now());
+    let probes = std::cell::Cell::new(0);
+    let failure = check(&key)
+        .run(true, |_| {
+            probes.set(probes.get() + 1);
+            Err("ambiguous".into())
+        })
+        .unwrap_err();
+    assert_eq!(failure, "ambiguous");
+    assert_eq!(probes.get(), 1);
+    let reloaded = check(&key)
+        .run(true, |_| {
+            probes.set(probes.get() + 1);
+            Ok(probes.get() > 4)
+        })
+        .unwrap();
+    assert_eq!(probes.get(), 5);
+    assert_eq!(reloaded["id"], id);
+    assert_eq!(reloaded["questions"], view["questions"]);
+    assert!(requests.deliveries(super::super::now_ms()).is_empty());
     let decision = json!({"kind":"answer","answers":{key.clone():{"selected":["青"]}}});
     let send = bridge.prepare(&id, decision, requests.clone());
     assert!(send
@@ -262,7 +284,7 @@ fn mixed_form_sends_only_the_complete_batch_and_waits_for_both_receipts() {
             keys[0].clone(),
             requests.clone(),
         )
-        .run(|_| Ok(()))
+        .run(false, |_| Ok(true))
         .unwrap();
     assert_eq!(card["questions"].as_array().unwrap().len(), 2);
     let mut answer =

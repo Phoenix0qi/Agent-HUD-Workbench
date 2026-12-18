@@ -1,4 +1,11 @@
 {
+  "Waiting for Codex to refresh": "Codex 새로 고침 대기 중",
+  "Couldn’t sync with Codex.": "Codex와 동기화하지 못했습니다.",
+  "Marked in HUD. Couldn’t sync with Codex.": "HUD에 표시했지만 Codex와 동기화하지 못했습니다.",
+  "Open question and send": "원래 질문 열고 보내기",
+  "Opening and checking…": "열고 확인하는 중…",
+  "Opening the original question. Nothing sent yet.": "원래 질문을 여는 중입니다. 아직 전송하지 않았습니다.",
+  "If Codex is on another page, open the question to send. Otherwise, verify in the background.": "Codex가 다른 페이지에 있다면 원래 질문을 열고 보내세요. 아니면 백그라운드에서 확인하세요.",
   "Which view would you choose for a weekly plan?": "Which view would you choose for a weekly plan?",
   "Practice question. Your answer stays in this local demo.": "Practice question. Your answer stays in this local demo.",
   "Calendar view": "Calendar view",

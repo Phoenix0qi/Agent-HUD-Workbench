@@ -118,6 +118,39 @@ test("an older notification or timer never marks a newer reply read", () => {
   closeInlineSession();
 });
 
+test("viewing a matching completion syncs its read once, never from a timer or a different turn", async () => {
+  const current = {
+    ...rows[1],
+    liveFacts: { turnId: "latest" },
+    codexReadState: { revision: "native", unread: true },
+  } as Session;
+  const recent = {
+    ...event,
+    turnId: "latest",
+    at: new Date(now + 200).toISOString(),
+  };
+  replyHistory.collect([recent]);
+  const writes: unknown[] = [];
+  const manual = replyHistory.manualActions(
+    { mode: "live", sessions: [current] },
+    async (...args) => {
+      writes.push(args);
+      return { unread: false, previousRevision: "native", revision: "read" };
+    },
+    () => assert.fail("unexpected failure"),
+  );
+  for (const wrong of [{ turnId: "older" }, { id: "hud-local:quiet:old" }]) {
+    returnToSession({ ...recent, ...wrong }, [current], "?", manual);
+    assert.equal(replyHistory.read()[0].seen, false);
+  }
+  returnToSession(recent, [current], "?", manual);
+  returnToSession(recent, [current], "?", manual);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(writes, [["42", true, "native"]]);
+  assert.equal(replyHistory.read()[0].codex?.revision, "read");
+  closeInlineSession();
+});
+
 test("preview holds the panel only until leaving it, an explicit lock takes precedence", () => {
   try {
     returnToSession(event, rows, "?");

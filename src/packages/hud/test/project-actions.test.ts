@@ -92,17 +92,17 @@ test("lookup ignores visible page, group collapse, source filter, pinning and st
       return data;
     },
   );
-  assert.deepEqual(inProject, [receipts[0], receipts[2]]);
+  assert.deepEqual(inProject.local, [receipts[0], receipts[2]]);
+  assert.deepEqual(inProject.desktop, []);
   assert.deepEqual(
-    await projectReceipts("unassigned", receipts, async () => data),
+    (await projectReceipts("unassigned", receipts, async () => data)).local,
     [receipts[3]],
   );
-  assert.deepEqual(
-    await projectReceipts("unassigned", [], async () =>
-      assert.fail("empty batch queried"),
-    ),
-    [],
+  const empty = await projectReceipts("unassigned", [], async () =>
+    assert.fail("empty batch queried"),
   );
+  assert.deepEqual(empty.local, []);
+  assert.deepEqual(empty.desktop, []);
   await assert.rejects(
     projectReceipts("unassigned", receipts, async () => ({
       ...data,

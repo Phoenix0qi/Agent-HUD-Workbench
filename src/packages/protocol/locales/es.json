@@ -1,4 +1,11 @@
 {
+  "Waiting for Codex to refresh": "Esperando a que Codex se actualice",
+  "Couldn’t sync with Codex.": "No se pudo sincronizar con Codex.",
+  "Marked in HUD. Couldn’t sync with Codex.": "Marcado en el HUD. No se pudo sincronizar con Codex.",
+  "Open question and send": "Abrir y enviar",
+  "Opening and checking…": "Abriendo y verificando…",
+  "Opening the original question. Nothing sent yet.": "Abriendo la pregunta original. Aún no se ha enviado nada.",
+  "If Codex is on another page, open the question to send. Otherwise, verify in the background.": "Si Codex muestra otra página, abre la pregunta para enviar. Si no, verifica en segundo plano.",
   "Which view would you choose for a weekly plan?": "Which view would you choose for a weekly plan?",
   "Practice question. Your answer stays in this local demo.": "Practice question. Your answer stays in this local demo.",
   "Calendar view": "Calendar view",

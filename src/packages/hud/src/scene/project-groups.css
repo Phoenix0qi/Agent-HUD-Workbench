@@ -1,0 +1,114 @@
+/* Each project has one continuous surface. Sticky headers must stay inside
+   the list scrollport, so do not clip or scroll individual projects. */
+.hud-scene[data-palette] .hud-session-rows {
+  --group-line: color-mix(in srgb, var(--ah-muted) 22%, transparent);
+  --branch-width: calc(33px + 2.4em);
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  .hud-session-project
+  + .hud-session-project {
+  margin-top: 11px;
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  :is(.hud-session-project, .hud-pinned-group) {
+  border-radius: 9px;
+  outline: 1px solid var(--group-line);
+  outline-offset: -1px;
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  .hud-project-controls:has(+ .hud-session-row),
+.hud-scene[data-palette]
+  .hud-session-rows
+  .hud-pinned-group
+  .hud-pinned-toggle[aria-expanded="true"] {
+  margin-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  border-bottom: 1px solid var(--group-line);
+  background-color: color-mix(in srgb, var(--ah-accent) 8%, var(--ah-bar));
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  :is(.hud-session-project, .hud-pinned-items)
+  > .hud-session-row {
+  border-radius: 0;
+  padding-inline-start: 12px;
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  :is(.hud-session-project, .hud-pinned-items)
+  > .hud-session-row:last-child {
+  border-radius: 0 0 9px 9px;
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  :is(.hud-session-project, .hud-pinned-items)
+  > .hud-session-row::before {
+  border-radius: inherit;
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--ah-accent) 22%, transparent);
+}
+.hud-scene[data-palette]
+  .hud-session-rows
+  .hud-session-row
+  + .hud-session-row::after {
+  inset-inline-start: 45px;
+  background: color-mix(in srgb, var(--ah-muted) 14%, transparent);
+}
+.hud-scene[data-palette]
+  .hud-source-hover-panel:not([data-density="comfortable"])
+  .hud-session-rows
+  .hud-session-row
+  .hud-session-item {
+  padding-block: 2px;
+  min-height: 34px;
+}
+/* The top-level branch switch shares the parent row. Only an expanded
+   subtree uses another line. Keep the other actions in aligned columns. */
+.hud-session-row:has(> .hud-session-tree) {
+  flex-wrap: wrap;
+}
+.hud-session-row > .hud-session-tree {
+  display: contents;
+}
+.hud-session-row > .hud-session-tree > .hud-branches {
+  justify-content: center;
+  gap: 3px;
+  width: var(--branch-width, 58px);
+  padding: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.hud-session-row > .hud-session-tree > .hud-branches[aria-expanded="true"] {
+  background: var(--list-soft);
+}
+.hud-session-row > .hud-session-tree > .hud-child-list {
+  order: 1;
+  flex: 0 0 calc(100% - 34px);
+  box-sizing: border-box;
+  margin: 0 4px 5px 30px;
+  min-width: 0;
+}
+@container (width >= 510px) {
+  :is(.hud-session-project, .hud-pinned-items):has(.hud-session-tree)
+    > .hud-session-row:not(:has(.hud-session-tree))
+    > .hud-session-item {
+    margin-inline-end: var(--branch-width, 58px);
+  }
+}
+@container (width < 510px) {
+  .hud-scene[data-palette]
+    .hud-session-rows
+    :is(.hud-session-project, .hud-pinned-items)
+    > .hud-session-row {
+    padding-inline-start: 3px;
+  }
+  .hud-session-row > .hud-session-tree > .hud-branches {
+    width: auto;
+    padding-inline: 3px;
+  }
+  .hud-session-row > .hud-session-tree > .hud-branches > svg:last-child {
+    display: none;
+  }
+}

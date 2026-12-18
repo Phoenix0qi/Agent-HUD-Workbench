@@ -59,8 +59,20 @@ export function useScenePanel({
     snapshot.mode === "live" && !!services?.chat && !services.pictureProjectKey;
   const events = snapshot.islandEvents?.items;
   useEffect(() => {
-    if (monitor) replyHistory.collect(events ?? [], snapshot.sessions);
-  }, [monitor, events, snapshot.sessions]);
+    if (monitor)
+      replyHistory.collect(
+        events ?? [],
+        snapshot.sessions,
+        snapshot.codexDesktopUnreadIds,
+        snapshot.codexDesktopIds,
+      );
+  }, [
+    monitor,
+    events,
+    snapshot.sessions,
+    snapshot.codexDesktopUnreadIds,
+    snapshot.codexDesktopIds,
+  ]);
   useEffect(() => {
     if (!monitor) return;
     const timer = setInterval(() => replyHistory.collect([]), 60000);

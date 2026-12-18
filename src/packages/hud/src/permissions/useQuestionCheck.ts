@@ -16,7 +16,9 @@ export function useQuestionCheck(request: Approval) {
     !services.pictureProjectKey &&
     canLocateQuestion(request)
   );
-  const [checking, setChecking] = useState(false);
+  const [mode, setMode] = useState<"background" | "open" | null>(null);
+  const probe = services?.chat?.verifyQuestion;
+  const open = canLocate && probe ? services?.openSession : undefined;
   const latest = useRef<Approval | null>(null);
   const waiting = useRef<ReturnType<typeof questionCheck> | null>(null);
   useLayoutEffect(() => {
@@ -32,15 +34,21 @@ export function useQuestionCheck(request: Approval) {
     [],
   );
 
-  async function verify() {
-    if (!canLocate || waiting.current) return false;
-    const probe = services?.chat?.verifyQuestion;
-    const check = questionCheck(request, probe ? 2200 : 12000, probe);
+  async function verify(openFirst = false) {
+    if (!canLocate || waiting.current || (openFirst && !open)) return false;
+    const check = questionCheck(
+      request,
+      openFirst ? 7000 : probe ? 2200 : 12000,
+      probe,
+      openFirst ? open : undefined,
+    );
     waiting.current = check;
-    setChecking(true);
+    setMode(openFirst ? "open" : "background");
     try {
       const result = await check.result;
       if (result === "cancelled" || waiting.current !== check) return false;
+      if (result === "openFailed")
+        throw new Error(t("Couldn't return to session. Try again."));
       if (typeof result === "object" && result.error)
         throw new Error(result.error);
       if (result === "timeout" || typeof result === "object")
@@ -61,13 +69,15 @@ export function useQuestionCheck(request: Approval) {
     } finally {
       if (waiting.current === check) {
         waiting.current = null;
-        setChecking(false);
+        setMode(null);
       }
     }
   }
   return {
     canLocate,
-    checking,
+    checking: mode !== null,
+    opening: mode === "open",
+    canOpen: !!open,
     verify,
     cancel: () => waiting.current?.cancel(),
   };

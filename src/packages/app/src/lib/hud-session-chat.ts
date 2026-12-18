@@ -12,9 +12,13 @@ function nativeReceipts() {
 export const hudSessionChat: SessionChatServices | undefined = isTauri()
   ? {
       receipts: nativeReceipts(),
-      verifyQuestion: (id, session, key) =>
+      setCodexReadState: (id, read, expectedRevision) =>
         invoke("hud_session_chat", {
-          request: { method: "verifyQuestion", id, session, key },
+          request: { method: "setCodexReadState", id, read, expectedRevision },
+        }),
+      verifyQuestion: (id, session, key, afterOpen) =>
+        invoke("hud_session_chat", {
+          request: { method: "verifyQuestion", id, session, key, afterOpen },
         }),
       createProject: (folder, label) =>
         invoke("hud_session_chat", {

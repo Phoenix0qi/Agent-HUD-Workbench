@@ -95,6 +95,7 @@ type CatalogInput = (PathBuf, Option<(u64, SystemTime)>);
 #[derive(Default)]
 pub(crate) struct ClientProjects {
     codex: Index,
+    sidebar: desktop::Sidebar,
     deepseek: Index,
     inputs: Option<Vec<CatalogInput>>,
     enabled: (bool, bool),

@@ -3,11 +3,11 @@ import { contextTrigger, type MenuAnchor } from "./ContextMenu";
 import { ProjectMenu } from "./ProjectMenu";
 import { openProjectSession } from "./inline-session-state";
 import { SquarePen, LoaderCircle, MailOpen, Undo2, X } from "lucide-react";
-import type { SessionsResponse } from "@agent-hud/protocol";
+import type { SessionsResponse, Snapshot } from "@agent-hud/protocol";
 import { useT } from "@agent-hud/ui/format-context";
 import { usePanelServices } from "../PanelContext";
 import { replyHistory } from "./reply-history";
-import { projectReceipts } from "./project-read";
+import { projectReceipts, startProjectRead, undoMs } from "./project-read";
 import "./project-read.css";
 
 type Project = { key: string; label: string; path: string };
@@ -16,9 +16,13 @@ type Notice = {
   project: string;
   undo?: () => void;
   failed?: boolean;
+  deferred?: boolean;
+  syncFailed?: "desktop" | "local";
 };
 const listeners = new Set<() => void>();
 let current: Notice | null = null;
+let queuedFailure: Notice | null = null;
+let pendingProject: string | null = null;
 let timeout: ReturnType<typeof setTimeout> | undefined;
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -26,11 +30,25 @@ const subscribe = (listener: () => void) => {
     listeners.delete(listener);
   };
 };
-function show(notice: Notice | null) {
-  clearTimeout(timeout);
-  current = notice;
+function reserve(key: string | null) {
+  pendingProject = key;
   listeners.forEach((listener) => listener());
-  if (notice) timeout = setTimeout(() => show(null), 6000);
+}
+function show(notice: Notice | null) {
+  // Never let another thread's error take away the active undo button.
+  if (notice?.syncFailed && current?.deferred) {
+    queuedFailure = notice;
+    return;
+  }
+  clearTimeout(timeout);
+  current = notice ?? queuedFailure;
+  queuedFailure = null;
+  listeners.forEach((listener) => listener());
+  if (current) timeout = setTimeout(() => show(null), undoMs);
+}
+
+export function showReadSyncFailure(desktop = false) {
+  show({ project: "", count: 0, syncFailed: desktop ? "desktop" : "local" });
 }
 
 // Keep feedback outside the list so that clearing the last unread project
@@ -40,16 +58,30 @@ export function ProjectReadNotice() {
   const notice = useSyncExternalStore(subscribe, () => current);
   if (!notice) return null;
   return (
-    <div className="hud-project-notice" role="status">
+    <div
+      className="hud-project-notice"
+      role="status"
+      style={
+        notice.syncFailed
+          ? { whiteSpace: "normal", width: "max-content" }
+          : undefined
+      }
+    >
       <span className="hud-project-notice-name" title={notice.project}>
         {notice.project}
       </span>
       <span>
-        {notice.failed
-          ? t("Could not mark as read")
-          : notice.count
-            ? t("Marked as read") + " " + notice.count
-            : t("Unread") + " 0"}
+        {notice.syncFailed === "desktop"
+          ? t("Couldn’t sync with Codex.")
+          : notice.syncFailed
+            ? t("Marked in HUD. Couldn’t sync with Codex.")
+            : notice.failed
+              ? t("Could not mark as read")
+              : notice.deferred
+                ? t("Mark all in project as read") + " · " + notice.count
+                : notice.count
+                  ? t("Marked as read") + " " + notice.count
+                  : t("Unread") + " 0"}
       </span>
       {notice.undo && (
         <button
@@ -78,11 +110,11 @@ type Menu = MenuAnchor & {
   key: string;
   receipts: ReturnType<typeof replyHistory.read>;
 };
-export function useProjectRead(enabled: boolean) {
+export function useProjectRead(enabled: boolean, snapshot: Snapshot) {
   const t = useT();
   const services = usePanelServices();
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
+  const pending = useSyncExternalStore(subscribe, () => pendingProject);
   const available = enabled && services?.chat;
   const label = t("Mark all in project as read");
 
@@ -94,9 +126,10 @@ export function useProjectRead(enabled: boolean) {
   }
 
   async function mark(project: Project, receipts = replyHistory.read()) {
-    if (!available || pending !== null) return;
+    if (!available || pendingProject !== null) return;
     setMenu(null);
-    setPending(project.key);
+    reserve(project.key);
+    let deferred = false;
     try {
       const matches = await projectReceipts(
         project.key,
@@ -105,17 +138,28 @@ export function useProjectRead(enabled: boolean) {
           services.query("sessions", {
             ...params,
           }) as Promise<SessionsResponse>,
+        snapshot,
       );
-      const result = replyHistory.markBatch(matches);
+      const result = startProjectRead(
+        replyHistory,
+        matches,
+        snapshot,
+        available.setCodexReadState,
+        () => showReadSyncFailure(true),
+        () => reserve(null),
+      );
+      deferred = result.deferred;
       show({
         project: project.label,
         count: result.count,
+        deferred,
+        failed: !deferred && result.skipped,
         undo: result.count ? result.undo : undefined,
       });
     } catch {
       show({ project: project.label, count: 0, failed: true });
     } finally {
-      setPending(null);
+      if (!deferred) reserve(null);
     }
   }
 

@@ -216,9 +216,46 @@ fn a_codex_session_carries_its_receipt_and_one_without_carries_nothing() {
     let snapshot = backend.request("snapshot", json!({})).unwrap();
     assert_eq!(seen_in(&snapshot, THREAD), Some(json!(true)));
     assert_eq!(seen_in(&snapshot, other), None, "no receipt: not known");
+    let state = |snapshot: &Value, id: &str| {
+        snapshot["sessions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["id"] == id)
+            .unwrap()
+            .get("codexReadState")
+            .cloned()
+    };
+    assert_eq!(state(&snapshot, other), None);
+    assert_eq!(
+        state(&snapshot, THREAD),
+        Some(json!({"unread":false,"revision":"1"}))
+    );
     codex_receipts(&home.join(".codex"), Some(TURN));
     touched(&database, 1);
     assert!(backend.look());
     let snapshot = backend.request("snapshot", json!({})).unwrap();
     assert_eq!(seen_in(&snapshot, THREAD), Some(json!(false)));
+    assert_eq!(
+        state(&snapshot, THREAD),
+        Some(json!({"unread":true,"revision":"1"}))
+    );
+    // No published turn on an older conversation. A change of revision
+    // alone must still wake the HUD even when both snapshots say "read".
+    for (i, revision) in ["r2", "r3"].iter().enumerate() {
+        Connection::open(&database).unwrap().execute(
+            "UPDATE thread_read_receipts SET revision=?1, first_unread_turn=NULL, last_published_turn=NULL",
+            [revision],
+        ).unwrap();
+        touched(&database, i as u64 + 2);
+        assert!(backend.look());
+        let snapshot = backend
+            .request("request_snapshot", json!({"changesOnly":true}))
+            .unwrap();
+        assert_eq!(seen_in(&snapshot, THREAD), None);
+        assert_eq!(
+            state(&snapshot, THREAD),
+            Some(json!({"unread":false,"revision":revision}))
+        );
+    }
 }

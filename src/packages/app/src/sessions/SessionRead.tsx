@@ -13,11 +13,14 @@ import {
 } from "@agent-hud/hud/context-menu";
 import {
   replyHistory,
+  reviewUnread,
   useReceipts,
   type Receipt,
 } from "@agent-hud/hud/reply-history";
 import { sessionKey, type SessionPin } from "@agent-hud/hud/session-pins";
 import { useT } from "@agent-hud/ui/format-context";
+import { toast } from "sonner";
+import { hudSessionChat } from "../lib/hud-session-chat";
 import type { Snapshot } from "@agent-hud/protocol";
 import "./session-read.css";
 
@@ -25,6 +28,7 @@ const ReadContext = createContext<{
   unread: SessionPin[];
   receipts: Map<string, Receipt>;
   open: (menu: ReadTarget) => void;
+  manual: ReturnType<typeof replyHistory.manualActions>;
 } | null>(null);
 
 /** All desktop tabs use the HUD's origin and receipt store. Receiving a
@@ -43,6 +47,7 @@ export function SessionReadProvider({
   children: ReactNode;
 }) {
   const live = snapshot.mode === "live";
+  const t = useT();
   const events = snapshot.islandEvents?.items;
   const entries = useReceipts();
   const [menu, setMenu] = useState<ReadTarget | null>(null);
@@ -55,9 +60,19 @@ export function SessionReadProvider({
               .filter((r) => !r.seen)
               .map(({ source, id }) => ({ source, id })),
             open: setMenu,
+            manual: replyHistory.manualActions(
+              snapshot,
+              hudSessionChat?.setCodexReadState,
+              () =>
+                toast.error(
+                  snapshot.codexDesktopIds
+                    ? t("Couldn’t sync with Codex.")
+                    : t("Marked in HUD. Couldn’t sync with Codex."),
+                ),
+            ),
           }
         : null,
-    [live, entries],
+    [live, entries, snapshot.sessions, snapshot.codexDesktopIds, t],
   );
   useEffect(() => {
     if (!live || !active) return;
@@ -66,8 +81,21 @@ export function SessionReadProvider({
     return () => clearInterval(timer);
   }, [live, active]);
   useEffect(() => {
-    if (live && active) replyHistory.collect(events ?? [], snapshot.sessions);
-  }, [live, active, events, snapshot.sessions]);
+    if (live && active)
+      replyHistory.collect(
+        events ?? [],
+        snapshot.sessions,
+        snapshot.codexDesktopUnreadIds,
+        snapshot.codexDesktopIds,
+      );
+  }, [
+    live,
+    active,
+    events,
+    snapshot.sessions,
+    snapshot.codexDesktopUnreadIds,
+    snapshot.codexDesktopIds,
+  ]);
   useEffect(() => setMenu(null), [tab, active, live]);
   return (
     <ReadContext.Provider value={value}>
@@ -86,8 +114,7 @@ export function useUnreadSessions() {
 export function useReadRows() {
   const access = useContext(ReadContext);
   const t = useT();
-  return ({ source, id }: SessionPin, open: () => void) => {
-    const target = { source, id };
+  return (target: SessionPin, open: () => void) => {
     const receipt = access?.receipts.get(sessionKey(target));
     const unread = receipt?.seen === false;
     return {
@@ -98,12 +125,16 @@ export function useReadRows() {
         "data-unread": unread || undefined,
         onClick: () => {
           open();
-          if (unread) replyHistory.setSeen(target, true, receipt);
+          if (access) void reviewUnread(access.manual, target, receipt);
         },
         "aria-haspopup": access ? ("menu" as const) : undefined,
         ...(access
           ? contextTrigger((anchor) =>
-              access.open({ ...anchor, target, receipt }),
+              access.open({
+                ...anchor,
+                mark: access.manual(target, receipt),
+                receipt,
+              }),
             )
           : {}),
       },

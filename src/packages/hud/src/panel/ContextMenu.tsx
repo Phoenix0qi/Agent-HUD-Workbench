@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import { Mail, MailOpen } from "lucide-react";
 import { useT } from "@agent-hud/ui/format-context";
 import { listenMenu, type MenuAnchor } from "./menu-events";
-import { replyHistory, type Receipt } from "./reply-history";
-import type { SessionPin } from "./session-pins";
+import type { Receipt } from "./reply-history";
+import { willMarkRead } from "./desktop-reads";
 
 export { contextTrigger, type MenuAnchor } from "./menu-events";
 
@@ -109,7 +109,10 @@ export function ContextMenu({
   );
 }
 
-export type ReadTarget = MenuAnchor & { target: SessionPin; receipt?: Receipt };
+export type ReadTarget = MenuAnchor & {
+  mark: () => Promise<void>;
+  receipt?: Receipt;
+};
 export function ReadMenu({
   menu,
   theme,
@@ -122,7 +125,7 @@ export function ReadMenu({
   const t = useT();
   // Keep both the label and action tied to the receipt the user saw. The
   // store checks the revision again before changing a newer completion.
-  const unread = menu.receipt?.seen === false;
+  const unread = willMarkRead(menu.receipt);
   const Icon = unread ? MailOpen : Mail;
   return (
     <ContextMenu
@@ -136,8 +139,7 @@ export function ReadMenu({
         role="menuitem"
         onClick={() => {
           close();
-          if (menu.row.isConnected)
-            replyHistory.setSeen(menu.target, unread, menu.receipt ?? null);
+          if (menu.row.isConnected) void menu.mark();
         }}
       >
         <Icon size={theme ? 15 : 14} aria-hidden />

@@ -10,6 +10,8 @@ import { alertText, permissionColors } from "./tokens";
 import { cardColumn } from "./card-column";
 import { CardButton } from "./permissions/CardButton";
 import { useQuestionCheck } from "./permissions/useQuestionCheck";
+import { useQuestionDraft } from "./permissions/useQuestionDraft";
+import { questionAnswerMode } from "./permissions/question-drafts";
 import { holdWhileAnswering } from "./panel/workbench-layout";
 
 export interface RequestActionsProps {
@@ -35,7 +37,11 @@ export function RequestActions({
   const t = useT();
   const [pending, setPending] = useState<"answer" | "return" | null>(null);
   const busy = useRef(false);
-  const [error, setError] = useState<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const draft = useQuestionDraft(request);
+  const isQuestion = request.kind === "question";
+  const hasForm = isQuestion && questionAnswerMode(request) !== "client";
+  const setError = hasForm ? draft.setError : setLocalError;
   const ground = useGround(light);
   const check = useQuestionCheck(request);
   const returnColors =
@@ -66,7 +72,11 @@ export function RequestActions({
     }
   };
 
-  const answer = async (decision: RequestDecision, delivered?: () => void) => {
+  const answer = async (
+    decision: RequestDecision,
+    delivered?: () => void,
+    openFirst = false,
+  ) => {
     if (!onDecision) return;
     await run("answer", async () => {
       const release =
@@ -74,8 +84,8 @@ export function RequestActions({
       try {
         if (
           decision.kind === "answer" &&
-          request.answersQuestion === false &&
-          !(await check.verify())
+          (request.answersQuestion === false || openFirst) &&
+          !(await check.verify(openFirst))
         )
           return;
         await onDecision(decision);
@@ -86,7 +96,6 @@ export function RequestActions({
     });
   };
   const disabled = !onDecision || pending !== null;
-  const isQuestion = request.kind === "question";
   const isPlan = request.kind === "plan";
 
   return (
@@ -98,9 +107,12 @@ export function RequestActions({
       {isQuestion ? (
         <PermissionQuestionCard
           request={request}
+          draft={draft}
           disabled={disabled}
           pending={pending === "answer"}
           canLocate={check.canLocate}
+          canOpen={check.canOpen}
+          opening={check.opening}
           checking={check.checking}
           cancelCheck={check.cancel}
           light={light}
@@ -160,7 +172,7 @@ export function RequestActions({
           {t("Approval delivery is not connected.")}
         </p>
       )}
-      {error && (
+      {localError && (
         <p
           role="alert"
           style={{
@@ -170,7 +182,7 @@ export function RequestActions({
             lineHeight: 1.4,
           }}
         >
-          {error}
+          {localError}
         </p>
       )}
     </div>

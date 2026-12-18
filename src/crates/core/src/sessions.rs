@@ -54,6 +54,7 @@ pub(crate) fn log_session(log: &Log, now: i64, subagents_at: Option<i64>) -> Val
 
 impl AgentHudCore {
     pub(super) fn refresh_client_projects(&mut self, now: i64) {
+        self.refresh_desktop_unread(now);
         let codex = self.client_on(split::CODEX_DESKTOP);
         let deepseek = self.agent_on("deepseek");
         if self

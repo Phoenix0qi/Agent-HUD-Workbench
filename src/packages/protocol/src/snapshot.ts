@@ -131,6 +131,9 @@ export interface Snapshot {
   totals: TokenTotals;
   quotas: Quota[];
   sessions: Session[];
+  /** Scope and dots include Desktop threads outside the recent snapshot. */
+  codexDesktopIds?: string[];
+  codexDesktopUnreadIds?: string[];
   timeline: TimelinePoint[];
   providers: Provider[];
   /** From Core: every client, in the agents' order (`ClientRow`). */

@@ -1,18 +1,18 @@
 # 会话工作台使用说明
 
-[下载中心](https://phoenix0qi.github.io/Agent-HUD-Workbench/#get) · [打开在线图解](https://phoenix0qi.github.io/Agent-HUD-Workbench/Guide.html) · [下载离线手册](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Guide-0.6.14.54.zip) · [问题反馈](https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues)
+[下载中心](https://phoenix0qi.github.io/Agent-HUD-Workbench/#get) · [打开在线图解](https://phoenix0qi.github.io/Agent-HUD-Workbench/Guide.html) · [下载离线手册](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-Guide-0.6.14.58.zip) · [问题反馈](https://github.com/Phoenix0qi/Agent-HUD-Workbench/issues)
 
-这份说明适用于 Windows x64 社区版 **0.6.14+54**。如果只想看看能做什么，先试试[网页里的两道追问](https://phoenix0qi.github.io/Agent-HUD-Workbench/#try)，不需要安装或登录。
+这份说明适用于 Windows x64 社区版 **0.6.14+58**。如果只想看看能做什么，先试试[网页里的两道追问](https://phoenix0qi.github.io/Agent-HUD-Workbench/#try)，不需要安装或登录。
 
 ## 安装前
 
 1. 在平时使用的 AI 客户端里打开一个项目。工作台只显示能从本机识别到的会话，不提供模型、账户和额度。
-2. [从同一发布页下载](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B54)程序及 `SHA256SUMS.txt`。先选一种安装方式。安装包 ZIP 解压后仍需安装。便携 ZIP 解压后运行 `Agent HUD.exe`，保留整个目录。
+2. [从同一发布页下载](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/tag/v0.6.14%2B58)程序及 `SHA256SUMS.txt`。先选一种安装方式。安装包 ZIP 解压后仍需安装。便携 ZIP 解压后运行 `Agent HUD.exe`，保留整个目录。
 3. 在下载目录打开 PowerShell，执行下面的命令。使用其他包时替换文件名。两处结果必须一致。清单只能用来核对文件内容，这一版工作台的程序未签名。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 '.\Agent-HUD-Workbench-0.6.14.54-x64-setup.exe'
-Select-String -LiteralPath '.\SHA256SUMS.txt' -SimpleMatch 'Agent-HUD-Workbench-0.6.14.54-x64-setup.exe'
+Get-FileHash -Algorithm SHA256 '.\Agent-HUD-Workbench-0.6.14.58-x64-setup.exe'
+Select-String -LiteralPath '.\SHA256SUMS.txt' -SimpleMatch 'Agent-HUD-Workbench-0.6.14.58-x64-setup.exe'
 ```
 
 4. 保存未发送的草稿并退出已运行的 HUD。安装版写入当前用户的 `%LOCALAPPDATA%\Agent HUD`，备份该位置需要替换的程序和入口。单文件便携版也会写运行缓存和设置。如果缺少 WebView2，请使用 [Microsoft 的 WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
@@ -51,9 +51,13 @@ Select-String -LiteralPath '.\SHA256SUMS.txt' -SimpleMatch 'Agent-HUD-Workbench-
 
 ## 读过的回复和子会话
 
-**同步已读**　客户端给出能匹配该轮回复的已读记录后，工作台会收起自动提醒。在浮窗里手动标为未读的会话会保留。同步是单向的。工作台不会修改原客户端的已读数据库。
+**按项目查看**　同一项目的会话紧贴在项目名下。行内的分支图标和数字表示直接子会话数，点开才展开明细。
 
-**查看父子关系**　点「几个子会话」旁边的箭头，逐层展开。点子会话读过程，点上一级标题返回。每层按需加载，每页最多 16 条。子会话只读，继续补充要求请回到主会话。没有明确父子关系的记录不按标题猜测。
+![同项目会话放在一个区块，分支收在父会话行内](docs/media/groups.png)
+
+**同步已读**　本机 Codex 桌面端能提供明确的侧栏记录时，浮窗按蓝点显示已读和未读。信封、右键标记和查看未读会话会在后台提交回执。出现时钟表示回执已提交，正在等待 Codex 刷新。期间未读数仍按侧栏显示。若要改回原来的标记，可再点一次时钟。项目批量操作提供 6 秒撤销，期满后逐项校验再提交。未读刷新没有固定时限，版本冲突或缺少可核对的批量回执时，请在 Codex 中核对对应会话。多身份、客户端数据不可用和其他来源继续使用已有的回执与本地标记规则。
+
+**查看父子关系**　在浮窗点分支图标，在浏览器点子会话旁边的箭头，逐层展开。点子会话读过程，点上一级标题返回。每层按需加载，每页最多 16 条。子会话只读，继续补充要求请回到主会话。没有明确父子关系的记录不按标题猜测。
 
 ![子会话保持只读，能回到父会话](docs/media/branches.png)
 

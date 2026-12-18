@@ -1,6 +1,12 @@
+# +58 新版演示
+
+[观看 24 秒横版](https://phoenix0qi.github.io/Agent-HUD-Workbench/#groups) · [下载手机竖版](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-58-RedNote.mp4) · [下载图文与文案](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-58-Social.zip)
+
+新版使用演示会话展示项目分组、分支入口和未读筛选。下方保留上一版围绕开放日排班的完整介绍，部分控件位置以新版界面为准。
+
 # 短片《排班表还在眼前》
 
-[在线播放](https://phoenix0qi.github.io/Agent-HUD-Workbench/#film) · [1080p 原片](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B54/Agent-HUD-Workbench-Film-1080p60.mp4) · [中文字幕](media/film.zh.vtt)
+[在线播放](https://phoenix0qi.github.io/Agent-HUD-Workbench/#film) · [1080p 原片](https://github.com/Phoenix0qi/Agent-HUD-Workbench/releases/download/v0.6.14%2B58/Agent-HUD-Workbench-Film-1080p60.mp4) · [中文字幕](media/film.zh.vtt)
 
 临近周末开放日，一边是没排完的班表，一边是等你决定的入口方案。整条片子沿着这件事展开。片中数据、会话和项目是为演示编写的场景。
 

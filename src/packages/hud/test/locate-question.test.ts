@@ -125,7 +125,7 @@ test("changes to the owner, form, key, labels or thread revoke the pending actio
   }
 });
 test("click probes the live form without waiting on a render; a passive update cannot override it", async () => {
-  const called: string[][] = [];
+  const called: Array<[string, string, string, boolean?]> = [];
   const check = questionCheck(original, 500, async (...args) => {
     called.push(args);
     return ready;
@@ -184,6 +184,92 @@ test("draft transport handoff requires matching contents, never forwards a forei
   assert.equal(decision.kind, "answer");
   assert.deepEqual(Object.keys(decision.answers), ["pick"]);
   assert.deepEqual(decision.answers.pick.selected, ["否"]);
+});
+
+test("open and send targets the original session once, then requires a fresh exact check", async () => {
+  const calls: unknown[] = [];
+  const check = questionCheck(
+    original,
+    500,
+    async (...args) => {
+      calls.push(args);
+      return ready;
+    },
+    async (...args) => {
+      calls.push(args);
+      return true;
+    },
+  );
+  check.update(ready);
+  assert.equal(await check.result, "verified");
+  assert.deepEqual(calls, [
+    [{ id: "owner", source: "codex" }, { clientOnly: true }],
+    [original.id, "owner", "pick", true],
+  ]);
+  const changed = questionCheck(
+    original,
+    500,
+    async () => ({
+      ...ready,
+      questions: [{ ...question, options: [...question.options].reverse() }],
+    }),
+    async () => true,
+  );
+  assert.equal(await changed.result, "changed");
+});
+
+test("a failed or interrupted jump never checks or sends after a late open", async () => {
+  let probes = 0;
+  const probe = async () => {
+    probes++;
+    return ready;
+  };
+  for (const open of [
+    async () => false,
+    async () => {
+      throw Error("failed");
+    },
+  ]) {
+    assert.equal(
+      await questionCheck(original, 500, probe, open).result,
+      "openFailed",
+    );
+  }
+  for (const cause of ["cancelled", "changed", "timeout"]) {
+    let finish!: (v: boolean) => void;
+    const open = new Promise<boolean>((resolve) => {
+      finish = resolve;
+    });
+    const check = questionCheck(original, 10, probe, () => open);
+    await Promise.resolve();
+    if (cause === "cancelled") check.cancel();
+    if (cause === "changed")
+      check.update({ ...original, sessionId: "foreign" });
+    assert.equal(await check.result, cause);
+    finish(true);
+    await Promise.resolve();
+  }
+  assert.equal(probes, 0);
+});
+
+test("draft-only, duplicate and unsupported cards cannot navigate to send", async () => {
+  const forbidden = async () => {
+    assert.fail("must not navigate");
+  };
+  for (const card of [
+    { ...original, answerFix: "openCodexQuestion" as const },
+    { ...original, questions: [question, question] },
+    { ...original, toolName: "other" },
+  ]) {
+    assert.equal(
+      await questionCheck(card, 100, async () => ready, forbidden).result,
+      "changed",
+    );
+  }
+  assert.equal(
+    await questionCheck(original, 100, undefined, forbidden).result,
+    "changed",
+  );
 });
 
 test("a complete Windows form allows a text page before an option, never a stale second page", async () => {

@@ -6,6 +6,8 @@ import {
   X,
 } from "lucide-react";
 import { returnToSession } from "../panel/return-to-session";
+import { replyHistory } from "../panel/reply-history";
+import { showReadSyncFailure } from "../panel/ProjectRead";
 import { useSessionFind } from "../panel/session-find";
 import { isPanelManuallyLocked } from "../panel/workbench-layout";
 import "./completion.css";
@@ -73,7 +75,13 @@ export function CompletionAlertView({
   );
   const followUp = !!locate && canView;
   const view = () => {
-    if (canView && returnToSession(event, snapshot.sessions, title)) dismiss();
+    if (!canView) return;
+    const manual = replyHistory.manualActions(
+      snapshot,
+      services.chat?.setCodexReadState,
+      () => showReadSyncFailure(!!snapshot.codexDesktopIds),
+    );
+    if (returnToSession(event, snapshot.sessions, title, manual)) dismiss();
   };
 
   const facts = session?.liveFacts;

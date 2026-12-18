@@ -64,10 +64,69 @@ export function answerDecision(
   return { kind: "answer", answers };
 }
 
-export const drafts = new Map<
-  string,
-  { answers: Record<string, Draft>; page: number }
->();
+type FormDraft = {
+  answers: Record<string, Draft>;
+  page: number;
+  failure?: { requestId: string; message: string };
+};
+
+// A desktop handoff keeps the answers but supersedes the previous ticket.
+export function questionError(request: Approval, draft: FormDraft) {
+  return draft.failure?.requestId === request.id ? draft.failure.message : null;
+}
+
+const drafts = new Map<string, FormDraft>();
+const empty: FormDraft = { answers: {}, page: 0 };
+const listeners = new Set<() => void>();
+export function subscribeDrafts(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// Both the visible form and its inert measuring copy must include the same
+// status row. Otherwise a wrapped error can extend below the native window.
+export function questionDraft(request: Approval) {
+  const id = questionDraftId(request);
+  const snapshot = () => drafts.get(id) ?? empty;
+  function save(next?: FormDraft) {
+    if (next) drafts.set(id, next);
+    else drafts.delete(id);
+    for (const listener of listeners) listener();
+  }
+  return {
+    snapshot,
+    setError(message: string | null) {
+      const { answers, page, failure } = snapshot();
+      if (message) {
+        save({ answers, page, failure: { requestId: request.id, message } });
+      } else if (failure) {
+        save({ answers, page });
+      }
+    },
+    setPage(page: number) {
+      save({ answers: snapshot().answers, page });
+    },
+    changeAnswer(key: string, patch: Partial<Draft>) {
+      const { answers, page } = snapshot();
+      save({
+        answers: {
+          ...answers,
+          [key]: {
+            ...answers[key],
+            ...patch,
+            selected: patch.selected ?? answers[key]?.selected ?? [],
+          },
+        },
+        page,
+      });
+    },
+    clear() {
+      save();
+    },
+  };
+}
 
 export function questionDraftId(request: Approval): string {
   // The same Codex question has a new request ID when its owner connects.

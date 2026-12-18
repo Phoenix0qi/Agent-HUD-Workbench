@@ -5,8 +5,8 @@ use std::path::Path;
 
 mod desktop;
 pub(super) mod queued;
-// How a send reaches Codex: the desktop app's socket and the shared CLI
-// daemon on macOS and Linux; the desktop app's pipe and the queue on Windows.
+mod read_state;
+// Desktop socket and daemon on Unix, desktop pipe and queue on Windows.
 #[cfg(unix)]
 #[path = "unix/mod.rs"]
 pub(super) mod transport;

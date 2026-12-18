@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { EndsLink } from "./ends/ends-link";
+import type { CodexReadWriter } from "./panel/reply-history";
 export type { EndsLink, EndsOp } from "./ends/ends-link";
 import type {
   Approval,
@@ -45,8 +46,14 @@ export interface InspectServices {
   send(target: InspectTarget): Promise<InspectSendResult>;
 }
 export interface SessionChatServices {
+  setCodexReadState?: CodexReadWriter;
   receipts?: BroadcastChannel;
-  verifyQuestion?(id: string, session: string, key: string): Promise<Approval>;
+  verifyQuestion?(
+    id: string,
+    session: string,
+    key: string,
+    afterOpen?: boolean,
+  ): Promise<Approval>;
   createProject?(
     folder: string,
     label: string,

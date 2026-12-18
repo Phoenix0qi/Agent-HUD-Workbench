@@ -28,8 +28,11 @@ export function clientReads(sessions: readonly Session[]) {
       started > at
     )
       return true;
-    if (!session?.replySeen || !facts.endedAt || facts.outcome !== "completed")
-      return false;
+    const seen =
+      session?.codexDesktopUnread === undefined
+        ? session?.replySeen
+        : !session.codexDesktopUnread;
+    if (!seen || !facts.endedAt || facts.outcome !== "completed") return false;
     // An older HUD only saved the completion time; keep supporting those
     // records without inferring that unrelated historical events were read.
     return turn ? facts.turnId === turn : Date.parse(facts.endedAt) === at;

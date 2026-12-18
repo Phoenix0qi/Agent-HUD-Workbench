@@ -7,6 +7,53 @@ const EARLIER: &str = "019b2c1e-1000-7000-8000-000000000001";
 const TURN: &str = "019b2c1e-2000-7000-8000-000000000002";
 const LATER: &str = "019b2c1e-3000-7000-8000-000000000003";
 
+#[test]
+fn desktop_unread_requires_a_unique_local_identity_and_complete_uuid_set() {
+    use serde_json::json;
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join(".codex-global-state.sqlite");
+    let read = || desktop_unread(dir.path());
+    assert_eq!(read(), None);
+    assert!(!file.exists());
+    let db = Connection::open(&file).unwrap();
+    db.execute_batch(
+        "CREATE TABLE settings(scope TEXT,key TEXT,value TEXT);
+        INSERT INTO settings VALUES('private','electron-thread-read-state-v1','{}');
+        INSERT INTO settings VALUES('global','other','{}');",
+    )
+    .unwrap();
+    assert_eq!(read(), None);
+    let key = format!("local:{}", "a".repeat(64));
+    let second = format!("local:{}", "b".repeat(64));
+    let put = |value: &str| {
+        db.execute("INSERT OR REPLACE INTO settings(rowid,scope,key,value) VALUES(3,'global','electron-thread-read-state-v1',?1)", [value]).unwrap();
+    };
+    put("broken");
+    assert_eq!(read(), None);
+    let set = |owners: serde_json::Value| {
+        put(&json!({"version":1, "unreadByIdentity":owners}).to_string());
+    };
+    for owners in [
+        json!({}),
+        json!({"first":{"ssh:remote":[THREAD]}}),
+        json!({"first":{(key.clone()):[THREAD]},"second":{(key.clone()):[]}}),
+        json!({"first":{(key.clone()):[THREAD],(second.clone()):[]}}),
+        json!({"first":{"local:bad":[THREAD]}}),
+        json!({"first":{(key.clone()):[THREAD,null]}}),
+        json!({"first":{(key.clone()):["broken"]}}),
+    ] {
+        set(owners);
+        assert_eq!(read(), None);
+    }
+    set(json!({"first":{(key.clone()):[], "ssh:remote":[THREAD]}}));
+    assert_eq!(read(), Some(HashSet::new()));
+    set(json!({"first":{(key):[THREAD,THREAD], "remote:other":[LATER]}}));
+    assert_eq!(read(), Some(HashSet::from([THREAD.to_owned()])));
+    db.execute_batch("INSERT INTO settings SELECT * FROM settings WHERE rowid=3;")
+        .unwrap();
+    assert_eq!(read(), None);
+}
+
 /// A Codex home whose database has the receipts table, with one row.
 fn home_with(first_unread: Option<&str>, last_published: Option<&str>) -> tempfile::TempDir {
     let home = tempfile::tempdir().unwrap();

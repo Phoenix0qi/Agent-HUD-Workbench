@@ -2,6 +2,8 @@ import { useT } from "@agent-hud/ui/format-context";
 import { CardButton } from "./CardButton";
 
 export function QuestionStatus({
+  error,
+  signalText,
   checking,
   cancelCheck,
   primary,
@@ -10,8 +12,12 @@ export function QuestionStatus({
   show,
   grouped,
   canLocate,
+  canOpen,
+  opening,
   submitsViaWindow,
 }: {
+  error: string | null;
+  signalText: string;
   checking: boolean;
   cancelCheck?: () => void;
   primary: string;
@@ -20,9 +26,22 @@ export function QuestionStatus({
   show: boolean;
   grouped: boolean;
   canLocate: boolean;
+  canOpen: boolean;
+  opening: boolean;
   submitsViaWindow: boolean;
 }) {
   const t = useT();
+  if (error && !checking) {
+    return (
+      <div
+        role="alert"
+        className="hud-answer-hint"
+        style={{ color: signalText, overflowWrap: "anywhere" }}
+      >
+        {error}
+      </div>
+    );
+  }
   return (
     <>
       {checking && (
@@ -32,9 +51,11 @@ export function QuestionStatus({
           style={{ color: secondary }}
         >
           <span>
-            {t(
-              "Checking the original question in the background. Nothing has been sent yet.",
-            )}
+            {opening
+              ? t("Opening the original question. Nothing sent yet.")
+              : t(
+                  "Checking the original question in the background. Nothing has been sent yet.",
+                )}
           </span>
           <CardButton
             data-cancel-check=""
@@ -50,13 +71,17 @@ export function QuestionStatus({
         <div className="hud-answer-hint" style={{ color: secondary }}>
           {grouped
             ? t("You can move between questions. Send all answers together.")
-            : canLocate
+            : canOpen
               ? t(
-                  "Checks the question and options in the background before sending.",
+                  "If Codex is on another page, open the question to send. Otherwise, verify in the background.",
                 )
-              : submitsViaWindow
-                ? t("Send from the HUD without switching to Codex.")
-                : t("You can also reply in this Codex chat.")}
+              : canLocate
+                ? t(
+                    "Checks the question and options in the background before sending.",
+                  )
+                : submitsViaWindow
+                  ? t("Send from the HUD without switching to Codex.")
+                  : t("You can also reply in this Codex chat.")}
         </div>
       )}
     </>

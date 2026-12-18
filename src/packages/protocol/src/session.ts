@@ -84,6 +84,10 @@ export interface Session {
   liveFacts?: SessionLiveFacts;
   /** The original client read this turn. Missing evidence stays unknown. */
   replySeen?: boolean;
+  /** Native thread receipt, including manual marks independent of the latest turn. */
+  codexReadState?: { unread: boolean; revision: string };
+  /** Local Codex Desktop sidebar dot, independent of the turn receipt. */
+  codexDesktopUnread?: boolean;
 }
 /** The kinds a turn adds, as the charts stack them from the base up. */
 export type NewTokenKind = "cacheWrite" | "input" | "reasoning" | "output";

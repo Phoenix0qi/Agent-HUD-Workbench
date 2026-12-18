@@ -15,6 +15,23 @@ const SEND: &[&str] = &[
 const SKIP: &[&str] = &["Skip", "跳过", "跳過"];
 const DISMISS: &[&str] = &["Dismiss", "关闭", "忽略", "關閉", "略過"];
 const DICTATE: &[&str] = &["Dictate", "听写", "聽寫", "语音输入", "語音輸入"];
+// Optional question feedback buttons sit next to the title. They are never
+// navigation or submission targets. Unknown actions still reject the form.
+const FEEDBACK: &[&str] = &[
+    "Rate question",
+    "Good question",
+    "Bad question",
+    "Undo feedback",
+    "评价问题",
+    "好问题",
+    "问题不佳",
+    "撤销反馈",
+    "為問題評分",
+    "好問題",
+    "問得不好",
+    "撤回回饋",
+    "取消意見回饋",
+];
 const PREV: &[&str] = &["Previous question", "上一题", "上一題"];
 const NEXT: &[&str] = &["Next question", "下一题", "下一題"];
 const ADVANCE: &[&str] = &["Next", "下一步"];
@@ -156,7 +173,7 @@ unsafe fn assemble(
                 prev.push(el);
             } else if group && NEXT.contains(&name) {
                 next.push(el);
-            } else if !DICTATE.contains(&name) {
+            } else if !DICTATE.contains(&name) && !FEEDBACK.contains(&name) {
                 return Ok(None);
             }
         } else if kind == UIA_CheckBoxControlTypeId || kind == UIA_ComboBoxControlTypeId {

@@ -75,6 +75,7 @@ impl AgentHudCore {
             due = true;
         }
         due |= self.refresh_reply_seen();
+        due |= self.refresh_desktop_unread(Utc::now().timestamp_millis());
         due
     }
 

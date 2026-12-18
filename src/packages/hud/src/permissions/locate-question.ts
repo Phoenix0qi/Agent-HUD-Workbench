@@ -61,6 +61,7 @@ type Result =
   | "cancelled"
   | "changed"
   | "timeout"
+  | "openFailed"
   | { error: string };
 
 // A click can start one read-only, card-scoped probe. The original passive
@@ -68,36 +69,66 @@ type Result =
 export function questionCheck(
   original: Approval,
   timeoutMs = 12_000,
-  probe?: (id: string, session: string, key: string) => Promise<Approval>,
+  probe?: (
+    id: string,
+    session: string,
+    key: string,
+    afterOpen?: boolean,
+  ) => Promise<Approval>,
+  openOriginal?: (
+    target: { id: string; source: string },
+    options: { clientOnly: true },
+  ) => void | Promise<boolean | void>,
 ) {
   let finish: (result: Result) => void;
+  let settled = false;
   const result = new Promise<Result>((resolve) => {
     finish = resolve;
   });
-  const timer = setTimeout(() => finish("timeout"), timeoutMs);
   const done = (value: Result) => {
+    if (settled) return;
+    settled = true;
     clearTimeout(timer);
     finish(value);
   };
-  if (probe && canLocateQuestion(original)) {
-    void Promise.resolve()
-      .then(() =>
-        probe(
-          original.id,
-          original.sessionId!,
-          original.questions![0].answerKey,
-        ),
-      )
-      .then((verified) =>
+  const timer = setTimeout(() => done("timeout"), timeoutMs);
+  if (openOriginal && (!probe || !canLocateQuestion(original))) {
+    done("changed");
+  } else if (probe && canLocateQuestion(original)) {
+    const args = [
+      original.id,
+      original.sessionId!,
+      original.questions![0].answerKey,
+    ] as const;
+    void Promise.resolve().then(async () => {
+      if (settled) return;
+      if (openOriginal) {
+        // The ordinary Return button parks the card. Here the user chose
+        // to keep it active for one cancellable check of its own session.
+        try {
+          const opened = await openOriginal(
+            { id: original.sessionId!, source: original.source },
+            { clientOnly: true },
+          );
+          if (opened !== true) return done("openFailed");
+        } catch {
+          return done("openFailed");
+        }
+        if (settled) return;
+      }
+      try {
+        const verified = await (openOriginal
+          ? probe(...args, true)
+          : probe(...args));
         done(
           sameQuestion(original, verified) && verified.answersQuestion === true
             ? "verified"
             : "changed",
-        ),
-      )
-      .catch((reason: unknown) =>
-        done({ error: typeof reason === "string" ? reason : "" }),
-      );
+        );
+      } catch (reason) {
+        done({ error: typeof reason === "string" ? reason : "" });
+      }
+    });
   }
   return {
     result,
@@ -105,7 +136,7 @@ export function questionCheck(
     update(next: Approval) {
       if (!sameQuestion(original, next)) return done("changed");
       if (next.answersQuestion === true) {
-        if (!probe) done("ready");
+        if (!probe && !openOriginal) done("ready");
       } else if (!canLocateQuestion(next)) done("changed");
     },
   };

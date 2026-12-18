@@ -14,7 +14,7 @@ import {
   useSessionFind,
 } from "./session-find";
 import { ChevronDown, ChevronRight, ChevronUp, Folder } from "lucide-react";
-import type { Session, SessionsResponse } from "@agent-hud/protocol";
+import type { Session, SessionsResponse, Snapshot } from "@agent-hud/protocol";
 import { useT } from "@agent-hud/ui/format-context";
 import { sessionProjectGroups } from "./session-project-groups";
 import { ProjectAgents } from "./ProjectAgents";
@@ -29,6 +29,7 @@ import {
 } from "./session-project-preferences";
 
 export function ProjectSessionList({
+  snapshot,
   rows,
   counts,
   catalog,
@@ -47,6 +48,7 @@ export function ProjectSessionList({
   localPins,
   pinnedProjects,
 }: {
+  snapshot: Snapshot;
   rows: Session[];
   counts?: Record<string, number>;
   catalog?: SessionsResponse["projectCatalog"];
@@ -78,7 +80,7 @@ export function ProjectSessionList({
   );
   const agents = projectAgentIndex(allGroups, projectSources);
   const activityByKey = projectActivityIndex(activity);
-  const read = useProjectRead(managed && !pictureKey);
+  const read = useProjectRead(managed && !pictureKey, snapshot);
   const { groups, pinned } = separateGlobalPins(allGroups, pins);
   const localRank = new Map(localPins.map((p, i) => [sessionKey(p), i]));
   const projectPins = new Set(pinnedProjects);

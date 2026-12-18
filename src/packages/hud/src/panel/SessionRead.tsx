@@ -8,10 +8,13 @@ import {
   Mail,
   MailOpen,
 } from "lucide-react";
-import type { Session, SessionsResponse } from "@agent-hud/protocol";
+import type { Session, SessionsResponse, Snapshot } from "@agent-hud/protocol";
 import { useT } from "@agent-hud/ui/format-context";
 import { projectKey } from "../project-path";
-import { replyHistory, useReceipts } from "./reply-history";
+import { usePanelServices } from "../PanelContext";
+import { showReadSyncFailure } from "./ProjectRead";
+import { willMarkRead } from "./desktop-reads";
+import { replyHistory, reviewUnread, useReceipts } from "./reply-history";
 import { sessionKey, type SessionPin } from "./session-pins";
 import { ReadMenu, contextTrigger, type ReadTarget } from "./ContextMenu";
 import "./session-read.css";
@@ -104,19 +107,36 @@ export function ProjectActivity({ counts }: { counts?: Counts }) {
   );
 }
 
-export function useSessionRead(enabled: boolean, view: string) {
+export function useSessionRead(
+  enabled: boolean,
+  view: string,
+  snapshot: Snapshot,
+) {
   const t = useT();
+  const services = usePanelServices();
+  const writer =
+    enabled && !services?.pictureProjectKey
+      ? services?.chat?.setCodexReadState
+      : undefined;
+  const manual = useMemo(
+    () =>
+      replyHistory.manualActions(snapshot, writer, () =>
+        showReadSyncFailure(!!snapshot.codexDesktopIds),
+      ),
+    [snapshot.mode, snapshot.sessions, snapshot.codexDesktopIds, writer],
+  );
   const receipts = useReceipts();
   const index = useMemo(
     () => new Map(receipts.map((r) => [sessionKey(r), r])),
     [receipts],
   );
   const [open, setOpen] = useState<ReadTarget | null>(null);
-  useEffect(() => setOpen(null), [enabled, view]);
+  useEffect(() => setOpen(null), [enabled, view, snapshot.mode, writer]);
   const unread = (s: SessionPin) =>
     enabled && index.get(sessionKey(s))?.seen === false;
   function markRead(s: SessionPin) {
-    if (unread(s)) replyHistory.setSeen(s, true, index.get(sessionKey(s)));
+    if (enabled && !services?.pictureProjectKey)
+      void reviewUnread(manual, s, index.get(sessionKey(s)));
   }
   function rowProps(s: SessionPin) {
     if (!enabled) return {};
@@ -125,7 +145,7 @@ export function useSessionRead(enabled: boolean, view: string) {
       ...contextTrigger((anchor) =>
         setOpen({
           ...anchor,
-          target: { source: s.source, id: s.id },
+          mark: manual(s, index.get(sessionKey(s))),
           receipt: index.get(sessionKey(s)),
         }),
       ),
@@ -135,22 +155,25 @@ export function useSessionRead(enabled: boolean, view: string) {
     <ReadMenu menu={open} close={() => setOpen(null)} />
   );
   function toggle(s: SessionPin, title: string) {
-    const hasUnread = unread(s);
-    const label = hasUnread ? t("Mark as read") : t("Mark as unread");
-    const Icon = hasUnread ? Mail : MailOpen;
+    const receipt = index.get(sessionKey(s));
+    const markRead = willMarkRead(receipt);
+    const pending = receipt?.pendingRead !== undefined;
+    const action = markRead ? t("Mark as read") : t("Mark as unread");
+    const label = pending
+      ? t("Waiting for Codex to refresh") + " · " + action
+      : action;
+    const Icon = pending ? Clock3 : markRead ? Mail : MailOpen;
     return (
       <button
         type="button"
         className="hud-read-toggle"
         title={label}
         aria-label={label + " · " + title}
-        onClick={() =>
-          replyHistory.setSeen(s, hasUnread, index.get(sessionKey(s)))
-        }
+        onClick={manual(s, receipt)}
       >
         <Icon size={14} aria-hidden />
       </button>
     );
   }
-  return { unread, markRead, rowProps, menu, toggle };
+  return { unread, markRead, rowProps, menu, toggle, manual };
 }

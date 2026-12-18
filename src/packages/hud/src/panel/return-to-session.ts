@@ -6,7 +6,7 @@ import {
 } from "./inline-session-state.ts";
 import { locateSession } from "./session-find.ts";
 import { holdForReminder, isPanelManuallyLocked } from "./workbench-layout.ts";
-import { replyHistory } from "./reply-history.ts";
+import { replyHistory, reviewUnread } from "./reply-history.ts";
 
 let arrival = 0;
 
@@ -30,6 +30,7 @@ export function returnToSession(
   event: IslandEvent,
   sessions: readonly Session[],
   fallback: string,
+  manual?: ReturnType<typeof replyHistory.manualActions>,
 ) {
   const { source, sessionId: id } = event;
   if (event.kind !== "completion" || !id?.trim() || !source.trim())
@@ -53,8 +54,14 @@ export function returnToSession(
     !receipt.seen &&
     !receipt.markedAt &&
     !event.id.startsWith("hud-local:") &&
-    receipt.at === Date.parse(event.at)
-  )
-    replyHistory.setSeen(pin, true, receipt);
+    receipt.at === Date.parse(event.at) &&
+    (!event.turnId ||
+      !session?.liveFacts?.turnId ||
+      event.turnId === session.liveFacts.turnId)
+  ) {
+    // A parked notification may no longer have a matching live session.
+    if (manual && session) void reviewUnread(manual, session, receipt);
+    else replyHistory.setSeen(pin, true, receipt);
+  }
   return true;
 }

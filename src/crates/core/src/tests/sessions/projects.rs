@@ -1,5 +1,6 @@
 use super::*;
 mod live;
+mod sidebar;
 
 fn write_rollout(root: &Path, id: &str, cwd: &str) {
     let at = Utc::now().to_rfc3339();

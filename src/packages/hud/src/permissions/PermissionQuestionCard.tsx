@@ -10,7 +10,7 @@ import { QuestionAnswerElsewhere } from "./QuestionAnswerElsewhere";
 import { QuestionHeading } from "./QuestionHeading";
 import "./question-controls.css";
 import { QuestionStatus } from "./QuestionStatus";
-import { useQuestionDraft } from "./useQuestionDraft";
+import type { useQuestionDraft } from "./useQuestionDraft";
 import { QuestionPager } from "./QuestionPager";
 import { QuestionDraft } from "./QuestionDraft";
 import { QuestionOptions } from "./QuestionOptions";
@@ -19,14 +19,16 @@ import {
   answerDecision,
   allowsQuestionSkip,
   questionAnswerMode,
-  questionDraftId,
 } from "./question-drafts";
 
 export function PermissionQuestionCard({
   request,
+  draft,
   disabled,
   pending,
   canLocate = false,
+  canOpen = false,
+  opening = false,
   checking = false,
   cancelCheck,
   light = false,
@@ -35,21 +37,26 @@ export function PermissionQuestionCard({
   returnButton,
 }: {
   request: Approval;
+  draft: ReturnType<typeof useQuestionDraft>;
   disabled: boolean;
   pending: boolean;
   canLocate?: boolean;
+  canOpen?: boolean;
+  opening?: boolean;
   checking?: boolean;
   cancelCheck?: () => void;
   light?: boolean;
-  answer: (decision: RequestDecision, delivered?: () => void) => Promise<void>;
+  answer: (
+    decision: RequestDecision,
+    delivered?: () => void,
+    openFirst?: boolean,
+  ) => Promise<void>;
   /** Settings, on a page such as "agents/claude"; without it the card only says where to go. */
   openSettings?: (page: string) => void;
   returnButton?: ReactNode;
 }) {
   const t = useT();
-  const { answers, page, setPage, changeAnswer, clear } = useQuestionDraft(
-    questionDraftId(request),
-  );
+  const { answers, page, setPage, changeAnswer, clear, error } = draft;
   const [editingCustomKey, setEditingCustomKey] = useState<string | null>(null);
   const customInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -125,7 +132,9 @@ export function PermissionQuestionCard({
     setPage(page);
   };
   const text = checking
-    ? t("Checking in the background…")
+    ? opening
+      ? t("Opening and checking…")
+      : t("Checking in the background…")
     : pending
       ? t("Sending…")
       : !lastQuestion && !grouped
@@ -212,7 +221,11 @@ export function PermissionQuestionCard({
         )}
       </div>
       <QuestionStatus
+        opening={opening}
+        canOpen={canOpen}
         {...{
+          error,
+          signalText,
           checking,
           cancelCheck,
           primary,
@@ -268,6 +281,20 @@ export function PermissionQuestionCard({
           </CardButton>
         )}
         <span style={{ flex: 1, minWidth: 8 }} />
+        {canOpen && !pending && (
+          <CardButton
+            data-open-and-send=""
+            disabled={disabled || !canAdvance}
+            edge={ink(0.18)}
+            color={primary}
+            style={{ opacity: canAdvance ? 1 : 0.45, height: "auto" }}
+            onClick={() =>
+              void answer(answerDecision(answers, questions), clear, true)
+            }
+          >
+            {t("Open question and send")}
+          </CardButton>
+        )}
         {!grouped && safePage > 0 && (
           <CardButton
             disabled={disabled}

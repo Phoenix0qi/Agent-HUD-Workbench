@@ -25,7 +25,8 @@ import {
 import { nextTask, lanes, type Dispatch } from "./dispatch";
 import { sessionProjectGroups } from "./session-project-groups";
 import { sessionKey } from "./session-pins";
-import { replyHistory, useReceipts } from "./reply-history";
+import { replyHistory, reviewUnread, useReceipts } from "./reply-history";
+import { willMarkRead } from "./desktop-reads";
 import type { SessionRow } from "./PinnedSessions";
 import "./dispatch.css";
 
@@ -63,10 +64,12 @@ export function DispatchToggle({ active }: { active: boolean }) {
 export function SessionListActions({
   board,
   busy,
+  onRead,
   onFoldAll,
 }: {
   board?: Dispatch | null;
   busy: boolean;
+  onRead: (session: Session) => void;
   onFoldAll?: (collapsed: boolean) => void;
 }) {
   const t = useT();
@@ -106,11 +109,7 @@ export function SessionListActions({
           title={t("Next task") + (next ? " · " + next.title : "")}
           onClick={() => {
             if (next) {
-              replyHistory.setSeen(
-                next,
-                true,
-                board.history.get(sessionKey(next)),
-              );
+              onRead(next);
               openInlineSession(next);
             }
           }}
@@ -150,10 +149,12 @@ export function DispatchList({
   board,
   row,
   labels,
+  manual,
 }: {
   board: Dispatch;
   row: SessionRow;
   labels?: Record<string, string>;
+  manual: ReturnType<typeof replyHistory.manualActions>;
 }) {
   const t = useT();
   const names = {
@@ -176,10 +177,17 @@ export function DispatchList({
   function entry(s: Session) {
     const key = sessionKey(s),
       receipt = board.history.get(key);
-    const label = receipt?.seen ? t("Mark for review") : t("Mark reviewed");
+    const label = willMarkRead(receipt)
+      ? t("Mark reviewed")
+      : t("Mark for review");
     const review = !!receipt && s.state !== "waiting" && s.state !== "running";
     return (
-      <AlarmButton session={s} key={key} alarm={board.timers.get(key)}>
+      <AlarmButton
+        session={s}
+        key={key}
+        alarm={board.timers.get(key)}
+        onReview={(created) => void reviewUnread(manual, s, receipt, created)}
+      >
         {row(s, projects.get(key))}
         {review && !board.timers.has(key) && (
           <button
@@ -187,9 +195,9 @@ export function DispatchList({
             className="hud-dispatch-read"
             title={label}
             aria-label={label + " · " + s.title}
-            onClick={() => replyHistory.mark(receipt)}
+            onClick={manual(s, receipt)}
           >
-            {receipt.seen ? <Undo2 size={14} /> : <Check size={15} />}
+            {willMarkRead(receipt) ? <Check size={15} /> : <Undo2 size={14} />}
           </button>
         )}
       </AlarmButton>

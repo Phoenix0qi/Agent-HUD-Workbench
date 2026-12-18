@@ -1,4 +1,11 @@
 {
+  "Waiting for Codex to refresh": "等待 Codex 刷新",
+  "Couldn’t sync with Codex.": "未能同步到 Codex，请稍后重试。",
+  "Marked in HUD. Couldn’t sync with Codex.": "已在浮窗标记，未能同步到 Codex。",
+  "Open question and send": "打开原题并发送",
+  "Opening and checking…": "正在打开并核对…",
+  "Opening the original question. Nothing sent yet.": "正在打开并核对原题，尚未发送。",
+  "If Codex is on another page, open the question to send. Otherwise, verify in the background.": "Codex 在其他页面时，选「打开原题并发送」。后台核对不会切换窗口。",
   "Previous question": "上一题",
   "Answered [questions]": "已答",
   "You can move between questions. Send all answers together.": "可以自由翻题，全部填好后一起核对并发送。",
